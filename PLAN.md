@@ -158,3 +158,103 @@ Jedna stranica, dve kolone (na telefonu se slažu jedna pod drugu):
 **Preporučeno:**
 - **Video (60–90 sekundi):** snimak ekrana sa kratkim natpisima na engleskom, bez glasa. Muzika nije potrebna. Pravila traže da se projekat prikaže i objasni, a to može tekstom na ekranu umesto glasom. Ostaješ u konkurenciji za najbolji demo video.
 - **Pitch deck (PDF/Slides):** opciono, može da se preskoči ako nema vremena.
+
+**Napomena o starosti:** Agentboxd nagrada traži da svi u timu imaju 16+.
+
+---
+
+## 7. Scenario za video (60–90 sekundi, snimak ekrana, bez glasa)
+
+Snimi ekran kako se radi, iseci čekanje između koraka, dodaj natpise u Clipchamp (uz Windows) ili CapCut. Svaki natpis nek stoji dovoljno dugo da se pročita.
+
+| Šta se vidi | Natpis na engleskom |
+|---|---|
+| Lažna poruka | "Grandma gets this message." |
+| Prosleđivanje | "No app. She just forwards it." |
+| Unukov telefon | "We ask the real grandkid." |
+| Klik na NE | "Marko says: it's not me." |
+| Bakin odgovor | "She knows before sending money." |
+| Jednostavan dijagram | "How it works" |
+| Link ka demou | "Try it yourself" |
+
+---
+
+## 8. Kako se poklapa sa kriterijumima sudija
+
+| Kriterijum | Čime ga pokrivamo |
+|---|---|
+| Realan problem | Jasna osoba (baka) i jasan slučaj (poruka bez linka), demo pokazuje pomoć |
+| Izrada | Ceo tok radi uživo, sigurnosne odluke su u kodu (POST dugme, token, HMAC); pristupačnost proverena (kontrast, tastatura, screen reader) |
+| Originalnost | Ne pita „da li je ovo prevara“ nego pita pravu osobu; porodična vakcina |
+| Demo | Jedna stranica, dva telefona, sudija sam klikne NE bez registracije; video 60–90 s sa natpisima |
+
+---
+
+## 9. Sponzorski alati — odluka
+
+- **Agentboxd (mejl):** koristimo. Prijaviti se za Builder plan (100 inboxa, 25.000 mejlova mesečno) i ciljati nagradu Best Agent-Powered App (tim 6 meseci free, svi 16+).
+- **Maritime (hosting agenta):** koristimo za agenta. Ciljati top 3 (Growth 3 meseca + LLM krediti). Besplatan prvi mesec traži karticu — otkazati pre naplate ako treba.
+- **Adaption:** samo ako AutoScientist model stvarno poboljša prepoznavanje lažnog predstavljanja u odnosu na običan model. Tada: završiti run, kopirati ID modela u prijavu.
+
+## 10. Rizici i skraćivanja
+
+- **Ako Agentboxd zapne:** testni tok ide preko režima za sudije (već je nezavisan), a mejl se spoji kad proradi.
+- **Ako Maritime zapne:** privremeni deploy na drugi host, ali agent i dalje ostaje prijavljen za Maritime.
+- **Ako LLM pogrešno prepozna ime:** pravilo „ako nisam siguran, pitaj sve članove“ i nikad ne tvrdi potvrdu bez DA.
+- **Ako LLM pogrešno izvuče iznos ili račun:** unuk na stranici vidi sirovi tekst poruke i mora da potvrdi iznos i račun. Nema DA bez toga.
+- **Ako baka pošalje mutan screenshot:** agent traži „Pošalji tekst poruke“.
+- **Ako ne stignemo sa registracijom porodica:** seed skripta sa demo porodicom; sudije ionako koriste /judge.
+- **Jezik:** sudije su strane → /judge i /confirm na engleskom; mejlovi baki na srpskom.
+- **Skraćivanje kad ponestane vremena:** prvo link provera, pa vakcina, pa screenshotovi — ali prva tri prioriteta (prosledi/pitaj/vrati i režim za sudije) moraju da rade.
+
+
+
+
+## 11. Pristupačnost (za baku i za sve)
+
+Cilj: baka od 75 godina i osoba sa oštećenjem vida treba da razume poruku agenta i da zna šta da radi. Poštujemo WCAG 2.2 nivo AA.
+
+**Poruke baki (mejl):**
+- Kratko, običan jezik, jedna poruka = jedna radnja. Bez stručnih izraza.
+- Najvažnije u prvoj rečenici i u predmetu mejla.
+- Rečenica odluke uvek ista: „Ne šalji novac.“ / „Marko je potvrdio ovaj zahtev.“ / „Još nije potvrđeno. Pozovi Marka na stari broj.“
+- HTML mejl: pravi naslovi (h1/h2), font najmanje 18px, velika dugmad (min 44x44), tekst dugmeta kaže radnju („Ne, nisam poslao“), ne samo „Ovde“.
+- Alt tekst za svaku sliku. Poruka mora da se razume i bez slika.
+- Ne oslanjaj se samo na boju ili ikonicu. Uvek napiši reč („Prevara“ / „Nije potvrđeno“).
+- Proveriti tamni režim i 200% zoom: raspored se ne lomi.
+
+**Stranica za potvrdu (unuk) i režim za sudije:**
+- Tastatura: sve radi Tab/Enter, fokus je jasno vidljiv.
+- Pravi `button`, labela povezana sa poljem, poruke o grešci su jasne.
+- Kontrast 4,5:1 za tekst i 3:1 za velike elemente.
+- Boja nije jedini signal (NE = crveno + „Nisam poslao“).
+- `prefers-reduced-motion`: isključiti animacije kad korisnik to traži.
+- Na telefonu: velike zone za dodir (44x44), bez horizontalnog skrola na 320px.
+- Nema odbrojavanja koje plaši.
+
+**Video i dijagram:**
+- Natpisi na ekranu su već obavezni; jasan kontrast natpisa, dovoljno dugo na ekranu.
+- Dijagram „How it works“ ima tekstualni opis i u opisu na Devpostu.
+
+**Provera pre predaje (dan 20–21):**
+- WCAG kontrast alat + ručna provera.
+- Prolaz samo tastaturom kroz `/confirm` i `/judge`.
+- Screen reader (NVDA na Windows) čita dugmad i poruke.
+- Zoom 200% i širina 320px — ništa važno ne izlazi sa ekrana.
+- U README i Devpost opisu napisati da je projekat pristupačan i šta je provereno.
+
+**Alati koje imam u sesiji:** `accessibility-compliance-accessibility-audit`, `fixing-accessibility`, `wcag-audit-patterns`, `accesslint-audit`, `baseline-ui`, `web-design-guidelines`.
+
+---
+
+## 12. Testovi i definicija gotovog
+
+**Automatski testovi (mali, brzi):**
+- Token: drugi POST na isti token ne menja odluku; istekao token → „link više ne važi“.
+- GET `/confirm/:token` ne menja status.
+- Redosled pitanja: prvi ne odgovara → pita se drugi; svi ćute → fallback.
+- Prvi odgovor važi; kasniji DA posle NE se ignoriše.
+- DA ne prolazi ako iznos ili račun nisu potvrđeni.
+- HMAC: isti broj daje isti otisak; sirov broj se ne pojavljuje u bazi.
+- Vakcina: dva ista računa → jedan zapis; druga porodica ne vidi podatke prve.
+- `POST /ingest` bez potpisa → odbijen.
