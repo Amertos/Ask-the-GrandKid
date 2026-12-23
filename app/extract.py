@@ -118,3 +118,19 @@ def find_claimed_member(text: str, members) -> object | None:
     for member in members:
         name = _first_name(member)
         if not name:
+            continue
+        for m in re.finditer(rf"\b{re.escape(name)}\b", t):
+            matches.append((member, m.start(), name))
+    if not matches:
+        return None
+
+    distinct = {m["id"] for m, _, _ in matches}
+    if len(distinct) == 1:
+        return matches[0][0]
+
+    # Several family names appear: pick the one right after a self-introduction.
+    for member, pos, name in matches:
+        before = t[max(0, pos - 40):pos]
+        if re.search(rf"{_SELF_TRIGGER}\s+(?:[a-z]+\s+){{0,2}}$", before):
+            return member
+    return None
