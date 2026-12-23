@@ -158,3 +158,73 @@ def _start_ask(conn, ver, target, now: datetime | None = None) -> dict:
 
 
 # ---------------------------------------------------------------- inbound
+
+def handle_inbound(conn, from_email: str, text: str, subject: str = "") -> dict:
+    now = utcnow()
+    sender = find_sender(conn, from_email)
+    if sender is None:
+        # Unknown / unverified sender: no processing, no reply (no address probing).
+        return {"status": "ignored_unknown_sender"}
+
+    text = (text or "").strip()
+    if not text:
+        return {"status": "ignored_empty"}
+
+    hour_ago = iso(now - timedelta(hours=1))
+    recent = conn.execute(
+        "SELECT COUNT(*) FROM verification WHERE sender_member_id = ? AND created_at >= ?",
+        (sender["id"], hour_ago),
+    ).fetchone()[0]
+    if recent >= settings.rate_limit_per_hour:
+        mail.send_email(sender["email"], "Previše poruka", RATE_LIMIT_TEXT)
+        return {"status": "rate_limited"}
+
+    members = family_members(conn, sender["family_id"])
+    others = [m for m in members if m["id"] != sender["id"]]
+    amount = extract.extract_amount(text)
+    account = extract.extract_account(text)
+    phone = extract.extract_phone(text)
+    money_request = extract.is_money_request(text)
+
+    # Late reply to "Who do you think it looks like?"
+    clar = conn.execute(
+        "SELECT * FROM verification WHERE family_id = ? AND sender_member_id = ? "
+        "AND status = 'clarify' AND created_at >= ? ORDER BY id DESC LIMIT 1",
+        (sender["family_id"], sender["id"], iso(now - timedelta(hours=24))),
+    ).fetchone()
+    if clar is not None and not money_request:
+        target = extract.find_claimed_member(text, others)
+        if target is None:
+            mail.send_email(sender["email"], "Na koga misliš da liči?", CLARIFY_TEXT)
+            return {"status": "clarify_pending"}
+        conn.execute(
+            "UPDATE verification SET claimed_person_id = ? WHERE id = ?",
+            (target["id"], clar["id"]),
+        )
+        conn.commit()
+        return _start_ask(conn, clar, target, now)
+    if clar is not None and money_request:
+        conn.execute("UPDATE verification SET status = 'ignored' WHERE id = ?", (clar["id"],))
+        conn.commit()
+
+    if not money_request:
+        mail.send_email(sender["email"], "Proveri poruku", IGNORED_TEXT)
+        return {"status": "not_money_request"}
+
+    target = extract.find_claimed_member(text, others)
+    hmac_account = hmac_identifier(account) if account else None
+    hmac_phone = hmac_identifier(phone) if phone else None
+    hmac_message = hmac_identifier(extract.norm(text)) if text else None
+
+    if vaccine_match(conn, sender["family_id"], hmac_account, hmac_phone):
+        # Do not reveal anything about the other family.
+        mail.send_email(sender["email"], "Upozorenje", VACCINE_WARNING_TEXT)
+
+    cur = conn.execute(
+        "INSERT INTO verification (family_id, sender_member_id, claimed_person_id, message_text, "
+        "amount, account, hmac_account, hmac_phone, hmac_message, status, created_at, delete_at) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        (
+            sender["family_id"],
+            sender["id"],
+            target["id"] if target else None,
