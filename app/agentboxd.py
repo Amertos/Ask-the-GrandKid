@@ -78,3 +78,53 @@ def parse_inbound_event(event: dict) -> dict | None:
     if not isinstance(event, dict) or event.get("type") not in MAIL_EVENTS:
         return None
     data = event.get("data")
+    if not isinstance(data, dict):
+        return None
+    message = data.get("message")
+    if not isinstance(message, dict):
+        return None
+    if message.get("withheld"):
+        return None
+    if message.get("auto_reply") is True:
+        return None
+    if message.get("channel") == "agent":
+        return None
+    labels = message.get("labels") or []
+    if isinstance(labels, list) and any(lbl in SKIP_LABELS for lbl in labels):
+        return None
+
+    message_id = str(message.get("id") or event.get("id") or "").strip()
+    if not message_id:
+        return None
+    _display_name, from_email = parseaddr(str(message.get("from") or ""))
+    from_email = (from_email or "").strip().lower()
+    if "@" not in from_email:
+        return None
+
+    text = message.get("text") or ""
+    if not str(text).strip():
+        text = message.get("extracted_text") or ""
+    if not str(text).strip() and message.get("html"):
+        text = html_to_text(str(message.get("html")))
+    attachments = message.get("attachments") or []
+    if not isinstance(attachments, list):
+        attachments = []
+
+    return {
+        "type": event.get("type"),
+        "message_id": message_id,
+        "from_email": from_email,
+        "subject": str(message.get("subject") or ""),
+        "text": str(text).strip(),
+        "attachments": attachments,
+    }
+
+
+# ------------------------------------------------------------------ outbound
+
+def _client() -> httpx.Client:
+    return httpx.Client(timeout=settings.agentboxd_timeout_seconds)
+
+
+def _error_detail(response: httpx.Response) -> str:
+    try:
