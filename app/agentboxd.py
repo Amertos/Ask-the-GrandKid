@@ -128,3 +128,58 @@ def _client() -> httpx.Client:
 
 def _error_detail(response: httpx.Response) -> str:
     try:
+        payload = response.json()
+    except Exception:  # noqa: BLE001
+        return (response.text or "").strip()[:300]
+    error = payload.get("error") if isinstance(payload, dict) else None
+    if isinstance(error, dict):
+        code = error.get("code") or "error"
+        message = error.get("message") or ""
+        return f"{code}: {message}".strip(": ")
+    return str(payload)[:300]
+
+
+def _post(path: str, payload: dict, *, idempotency_key: str | None = None) -> dict:
+    if not settings.agentboxd_api_key:
+        raise AgentboxdError("AGENTBOXD_API_KEY is not set")
+    headers = {"Authorization": f"Bearer {settings.agentboxd_api_key}"}
+    if idempotency_key:
+        headers["Idempotency-Key"] = idempotency_key
+    url = f"{settings.agentboxd_base_url}{path}"
+    with _client() as client:
+        response = client.post(url, json=payload, headers=headers)
+    if response.status_code >= 400:
+        raise AgentboxdError(f"Agentboxd {response.status_code}: {_error_detail(response)}")
+    try:
+        return response.json()
+    except Exception as exc:  # noqa: BLE001
+        raise AgentboxdError("Agentboxd returned a non-JSON response") from exc
+
+
+def send_message(to: str, subject: str, text: str, html: str | None = None) -> dict:
+    """Send one email from the configured Agentboxd inbox. Raises AgentboxdError."""
+    if not settings.agentboxd_inbox_id:
+        raise AgentboxdError("AGENTBOXD_INBOX_ID is not set")
+    payload: dict = {"to": to, "subject": subject, "text": text}
+    if html:
+        payload["html"] = html
+    inbox = quote(settings.agentboxd_inbox_id, safe="")
+    return _post(
+        f"/v1/inboxes/{inbox}/messages/send",
+        payload,
+        idempotency_key=uuid.uuid4().hex,
+    )
+
+
+def register_webhook(url: str, *, secret: str | None = None) -> dict:
+    """Register our inbound webhook with Agentboxd. Needs webhooks:manage."""
+    payload: dict = {
+        "url": url,
+        "events": ["message.received", "message.enriched", "message.released"],
+        "payload": "full",
+    }
+    if settings.agentboxd_inbox_id:
+        payload["inbox_ids"] = [settings.agentboxd_inbox_id]
+    if secret:
+        payload["secret"] = secret
+    return _post("/v1/webhooks", payload)
