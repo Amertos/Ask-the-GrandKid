@@ -98,3 +98,23 @@ def is_money_request(text: str) -> bool:
     if extract_amount(text) or extract_account(text):
         return True
     return bool(_MONEY_WORDS.search(norm(text)))
+
+
+def _first_name(member) -> str:
+    name = norm(member["name"] if not isinstance(member, dict) else member["name"])
+    parts = name.split()
+    return parts[0] if parts else name
+
+
+def find_claimed_member(text: str, members) -> object | None:
+    """Match the claimed person's name to a real family member.
+
+    Returns the member row or None. Does not guess when several names appear.
+    """
+    t = norm(text)
+    if not t:
+        return None
+    matches = []
+    for member in members:
+        name = _first_name(member)
+        if not name:
