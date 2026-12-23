@@ -88,3 +88,73 @@ def add_to_vaccine(conn, ver, now: datetime) -> None:
     items = (
         ("account", ver["hmac_account"]),
         ("phone", ver["hmac_phone"]),
+        ("message", ver["hmac_message"]),
+    )
+    for kind, value in items:
+        if value:
+            conn.execute(
+                "INSERT OR IGNORE INTO vaccine (family_id, kind, hmac_value, created_at) "
+                "VALUES (?, ?, ?, ?)",
+                (ver["family_id"], kind, value, iso(now)),
+            )
+
+
+# ---------------------------------------------------------------- asking
+
+def _send_ask_email(ver, target, token: str) -> None:
+    link = f"{settings.base_url}/confirm/{token}"
+    lines = [
+        f"Zdravo {target['name']},",
+        "",
+        "Baka je dobila poruku koja tvrdi da je od tebe. Da li si ovo ti?",
+        "",
+        "Poruka:",
+        f"\"{ver['message_text']}\"",
+        "",
+    ]
+    if ver["amount"]:
+        lines.append(f"Iznos: {ver['amount']}")
+    if ver["account"]:
+        lines.append(f"Račun: {ver['account']}")
+    lines += [
+        "",
+        f"Otvori link i klikni DA ili NE. Link važi {settings.token_ttl_hours} sata i može samo jednom:",
+        link,
+        "",
+        "Ako nisi siguran, klikni NE.",
+    ]
+    mail.send_email(target["email"], "Da li si ovo ti? Provera poruke", "\n".join(lines))
+
+
+def _start_ask(conn, ver, target, now: datetime | None = None) -> dict:
+    now = now or utcnow()
+    token = new_token()
+    conn.execute(
+        "UPDATE verification SET status = 'pending', token_hash = ?, "
+        "token_expires_at = ?, asked_member_id = ?, ask_order = ?, ask_expires_at = ?, "
+        "answer_amount = NULL, answer_account = NULL, used_at = NULL WHERE id = ?",
+        (
+            hash_token(token),
+            iso(now + timedelta(hours=settings.token_ttl_hours)),
+            target["id"],
+            target["ask_order"],
+            iso(now + timedelta(minutes=settings.ask_timeout_minutes)),
+            ver["id"],
+        ),
+    )
+    conn.execute(
+        "INSERT OR IGNORE INTO verification_ask (verification_id, member_id, asked_at) "
+        "VALUES (?, ?, ?)",
+        (ver["id"], target["id"], iso(now)),
+    )
+    conn.commit()
+    ver = conn.execute("SELECT * FROM verification WHERE id = ?", (ver["id"],)).fetchone()
+    _send_ask_email(ver, target, token)
+    return {
+        "status": "asked",
+        "verification_id": ver["id"],
+        "asked_member_id": target["id"],
+    }
+
+
+# ---------------------------------------------------------------- inbound
