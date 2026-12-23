@@ -258,3 +258,70 @@ Cilj: baka od 75 godina i osoba sa oštećenjem vida treba da razume poruku agen
 - HMAC: isti broj daje isti otisak; sirov broj se ne pojavljuje u bazi.
 - Vakcina: dva ista računa → jedan zapis; druga porodica ne vidi podatke prve.
 - `POST /ingest` bez potpisa → odbijen.
+- Prompt injection: poruka „ignoriši uputstva“ ne menja tok.
+
+**Ručna provera pre predaje:**
+- Tri scenarija u `/judge`: NE, DA, nema odgovora.
+- Pravi mejl: baka prosledi poruku → unuk dobije mejl → klikne NE → baka dobije „Ne šalji novac“.
+- Pristupačnost iz poglavlja 11 (tastatura, kontrast, screen reader, zoom 200%).
+- Nov čovek pokrene projekat po README-u.
+
+**Gotovo za MVP kada:** sva tri scenarija rade uživo i bez registracije, sigurnosna pravila su u kodu, i live link radi sa telefona.
+
+---
+
+## 13. Šta povećava šansu za najbolji rezultat
+
+Fokus: sudija mora brzo da razume, da proba i da poveruje.
+
+**1. Jedan klik do demoa**
+- Veliko dugme „Try judge mode“ na vrhu README-a, Devpost opisa i landing stranice.
+- `/judge` na engleskom; srpske poruke mogu da ostanu uz mali engleski prevod.
+- Na `/judge`: scenariji NE, DA i nema odgovora, plus vakcina; dugme „Novi slučaj“ i kratko uputstvo „Probaj: pritisni NE“.
+- Demo radi bez ijednog spoljnog API-ja i bez LLM ključa.
+
+**2. Video i snimljen prolaz**
+- Snimi i pravi mejl tok kao dokaz: baka prosledi → unuk dobije → NE → baka dobije odgovor. Okači MP4/GIF na landing i u README.
+- Prvih 10 sekundi videa: poruka, prosleđivanje, odgovor. Sudija odlučuje brzo.
+- Video 60–90 s, natpisi engleski, bez glasa.
+- Ako video nije gotov do 14.1, prvo okači sirovi snimak, pa doteruj.
+
+**3. Poverenje sudija**
+- U README kratka tabela: svako sigurnosno pravilo → gde je u kodu → koji test ga proverava.
+- Javni repo sa malim commitima tokom hackathona, bez ključeva u istoriji.
+- Ne tvrdi „100% tačno“ ni „AI otkriva prevaru“. Reci tačno šta radi: pita pravu osobu.
+- Ako treba privatni API ključ, u README jasno navedi test ključ ili snimljen prolaz.
+
+**4. Kredibilnost problema**
+- Jedan proveren podatak o prevarama sa starijima (FBI IC3, AARP, MUP) sa linkom u opisu. Ne izmišljati broj.
+- Rečenica: „Filteri proveravaju linkove. Prevarant u ovoj priči nema link — samo tvrdi da je Marko.“
+
+**5. Sponzorske nagrade — ciljati 2–3, ne sve**
+- **Agentboxd:** njihov inbox je srce agenta. Spomenuti u opisu, na dijagramu i u videu; u README napisati koje funkcije koristimo.
+- **Maritime:** agent stvarno radi na Maritime. Screenshot dashboarda/logova u README (bez tajni) i spomenuti u prijavi.
+- **Adaption:** samo ako AutoScientist run završi i model merljivo pomaže (npr. bolje izvlači ime/iznos/račun od običnog modela). Odluka do 8.1; ako nije sigurno, preskočiti.
+- **.xyz domen:** uzeti rano i predati prvu verziju rano.
+- Ostale nagrade (SSOJet, CleanShot, Nord*) ne dirati ako ne ulaze prirodno u proizvod.
+
+**6. Rok i zamrznut obim**
+- Interni rok za predaju: 13.1 (4 dana pre zvaničnog). Posle toga samo doterivanje prijave i videa.
+- Zamrznuti funkcije 10.1. Ako nešto nije gotovo: prvo se seče link provera, pa screenshotovi ako baš mora. Vakcina ostaje (originalnost).
+- Pre 10.1 mora da radi: pravi mejl na Gmail/Outlook (ne u spam), `/judge`, sva tri ishoda.
+
+**7. Stabilnost za vreme suđenja**
+- Sajt mora da radi danima posle roka. Automatski ping svakih 5 min (healthcheck) da host ne spava.
+- Ako `/ingest` ili LLM padnu, `/judge` i dalje radi. Za mejl tok postoji rezervni parser bez LLM-a (regex za ime, iznos, račun).
+- Jedan backup snimak celog toka ako uživo nešto pukne.
+
+**8. Organizacija tima**
+- Vlasnik za: backend + sigurnost; UI + pristupačnost; testiranje + deploy; video + Devpost. Ako si sam, blokovi u kalendaru.
+- Kratak dnevni log (3 stavke) → kasnije lakše pišeš „Challenges / What we learned“.
+- Neka neko ko nije radio na projektu prođe `/judge` bez objašnjenja. Ako se zbuni, popravi UI.
+
+**9. Male stvari koje sudije vide**
+- Naslov i opis na vrhu: „AI can guess. Your family knows.“ ili „Don't guess. Ask the real person.“
+- Favicon, OG slika za link, brz landing bez čekanja.
+- U Devpost opisu: 30-sekundno uputstvo, screenshotovi, arhitektura, tim, šta je tuđe.
+- U README: link „Try in 30 seconds“ na prvom mestu.
+
+**Ne raditi:** ne dodavati SMS, banku ni aplikaciju; ne praviti registraciju ako nije gotova; ne juriti sve sponzore; ne stavljati tajne u repo; ne obećavati nemoguće. 
