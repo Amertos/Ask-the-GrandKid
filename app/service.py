@@ -228,3 +228,73 @@ def handle_inbound(conn, from_email: str, text: str, subject: str = "") -> dict:
             sender["family_id"],
             sender["id"],
             target["id"] if target else None,
+            text,
+            amount,
+            account,
+            hmac_account,
+            hmac_phone,
+            hmac_message,
+            "pending" if target else "clarify",
+            iso(now),
+            iso(now + timedelta(days=settings.retention_days)),
+        ),
+    )
+    ver_id = cur.lastrowid
+    conn.commit()
+    ver = conn.execute("SELECT * FROM verification WHERE id = ?", (ver_id,)).fetchone()
+
+    if target is None:
+        mail.send_email(sender["email"], "Na koga misliš da liči?", CLARIFY_TEXT)
+        return {"status": "clarify_pending", "verification_id": ver_id}
+
+    return _start_ask(conn, ver, target, now)
+
+
+# ---------------------------------------------------------------- signed webhook
+
+def handle_agentboxd_event(conn, event: dict) -> dict:
+    """Process one signed Agentboxd event at most once per message id.
+
+    New mail can arrive as message.received, message.enriched and
+    message.released with the same message id. The id is stored only after
+    handling succeeds, so a withheld event (ignored, not stored) is still
+    handled when its content arrives later.
+    """
+    parsed = agentboxd.parse_inbound_event(event)
+    if parsed is None:
+        return {"status": "ignored"}
+    message_id = parsed["message_id"]
+    seen = conn.execute(
+        "SELECT 1 FROM processed_message WHERE message_id = ?", (message_id,)
+    ).fetchone()
+    if seen:
+        return {"status": "duplicate"}
+    result = handle_inbound(
+        conn, parsed["from_email"], parsed["text"], parsed["subject"]
+    )
+    conn.execute(
+        "INSERT OR IGNORE INTO processed_message (message_id, processed_at) VALUES (?, ?)",
+        (message_id, iso(utcnow())),
+    )
+    conn.commit()
+    return result
+
+
+# ---------------------------------------------------------------- confirmation
+
+def find_by_token(conn, token: str):
+    return conn.execute(
+        "SELECT * FROM verification WHERE token_hash = ?", (hash_token(token),)
+    ).fetchone()
+
+
+def get_confirm_info(conn, token: str) -> dict:
+    """Read-only state for GET /confirm/:token. Never changes the database."""
+    now = utcnow()
+    ver = find_by_token(conn, token)
+    if ver is None or ver["status"] in ("clarify", "ignored"):
+        return {"state": "invalid", "status_code": 410,
+                "message": "This link is not valid or has already expired."}
+    if ver["status"] in ("yes", "no") or ver["used_at"]:
+        return {"state": "answered", "status_code": 409,
+                "message": "This link has already been used."}
