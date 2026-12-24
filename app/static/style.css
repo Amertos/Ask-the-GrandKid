@@ -118,3 +118,143 @@ a:hover { text-decoration-thickness: 2px; }
   font-size: 1.2rem;
   font-weight: 700;
   letter-spacing: -0.01em;
+  color: var(--ink);
+  text-decoration: none;
+}
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 9px;
+  background: var(--ink);
+  color: var(--paper);
+  flex: none;
+}
+.site-header nav {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+}
+.site-header nav a {
+  color: var(--ink-soft);
+  font-weight: 600;
+  font-size: 0.96rem;
+  text-decoration: none;
+  padding: 0.45rem 0.75rem;
+  border-radius: 999px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.site-header nav a:hover { background: rgba(31, 77, 107, 0.08); color: var(--accent-strong); }
+.site-header nav a[aria-current="page"] { background: var(--accent-wash); color: var(--accent-strong); }
+
+main.wrap {
+  padding-block: 2rem 3rem;
+}
+
+.site-footer {
+  border-top: 1px solid var(--line);
+  padding-block: 1.4rem 2.2rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.footer-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1.5rem;
+}
+.site-footer p { margin: 0; }
+.site-footer nav { display: flex; flex-wrap: wrap; gap: 1.1rem; }
+.site-footer a { color: var(--ink-soft); font-weight: 600; text-decoration: none; }
+.site-footer a:hover { text-decoration: underline; }
+
+/* ---------------- shared bits ---------------- */
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 0.65rem;
+  font-family: var(--font-body);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.eyebrow::before {
+  content: "";
+  width: 1.8rem;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--mark);
+  flex: none;
+}
+.lede { font-size: 1.16rem; line-height: 1.55; color: var(--ink-soft); max-width: 38em; }
+.small { font-size: 0.9rem; color: var(--muted); }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: clamp(1.1rem, 2.4vw, 1.7rem);
+  margin: 0 0 1.2rem;
+  box-shadow: var(--shadow-soft);
+}
+.card.narrow { max-width: 640px; margin-inline: auto; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  padding: 0.72rem 1.15rem;
+  min-height: 48px;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  text-align: center;
+  text-decoration: none;
+  background: var(--paper-deep);
+  color: var(--ink);
+  box-shadow: 0 1px 0 rgba(31, 27, 22, 0.06);
+  transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, color 0.18s ease;
+}
+.btn:hover:not(:disabled) { text-decoration: none; transform: translateY(-1px); }
+.btn:active:not(:disabled) { transform: translateY(1px) scale(0.99); }
+.btn.primary {
+  background: var(--accent);
+  color: #ffffff;
+  box-shadow: 0 12px 22px -14px rgba(22, 59, 83, 0.75);
+}
+.btn.primary:hover:not(:disabled) { background: var(--accent-strong); }
+.btn.secondary { background: var(--surface); color: var(--accent-strong); border-color: var(--line-strong); }
+.btn.secondary:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-wash); }
+.btn.yes { background: var(--good); color: #ffffff; box-shadow: 0 12px 22px -14px rgba(36, 97, 60, 0.7); }
+.btn.yes:hover:not(:disabled) { background: #1c4f30; }
+.btn.no { background: var(--bad); color: #ffffff; box-shadow: 0 12px 22px -14px rgba(160, 43, 30, 0.7); }
+.btn.no:hover:not(:disabled) { background: #822115; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+.btn-wide { width: 100%; }
+
+.alert {
+  background: var(--bad-bg);
+  color: var(--bad);
+  border: 2px solid var(--bad);
+  border-radius: var(--radius-sm);
+  padding: 0.7rem 0.9rem;
+  font-weight: 600;
+}
+
+/* ---------------- landing page ---------------- */
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: clamp(1.6rem, 4.5vw, 3.4rem);
