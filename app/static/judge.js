@@ -148,3 +148,63 @@
     var check = document.createElement("input");
     check.type = "checkbox";
     check.id = "judge-confirm";
+    var checkLabel = el("label", null, "I confirm this amount and this account are mine.");
+    checkLabel.htmlFor = "judge-confirm";
+    checkRow.appendChild(check);
+    checkRow.appendChild(checkLabel);
+    kidEl.appendChild(checkRow);
+
+    var actions = el("div", "kid-actions");
+
+    var yesBtn = el("button", "btn yes", "Yes, it's me");
+    yesBtn.type = "button";
+    yesBtn.disabled = true;
+    yesBtn.id = "btn-yes";
+    check.addEventListener("change", function () {
+      yesBtn.disabled = !check.checked || resolved;
+    });
+
+    var noBtn = el("button", "btn no", "No, it wasn't me");
+    noBtn.type = "button";
+    noBtn.id = "btn-no";
+
+    var silence = el("button", "link-btn", "No answer (simulate silence)");
+    silence.type = "button";
+    silence.id = "btn-silence";
+
+    yesBtn.addEventListener("click", function () { onYes(d, check, yesBtn, noBtn, silence); });
+    noBtn.addEventListener("click", function () { onNo(d, check, yesBtn, noBtn, silence); });
+    silence.addEventListener("click", function () { onSilence(d, check, yesBtn, noBtn, silence); });
+
+    actions.appendChild(yesBtn);
+    actions.appendChild(noBtn);
+    actions.appendChild(silence);
+    kidEl.appendChild(actions);
+
+    kidScreen.scrollTop = 0;
+    if (focusNo) { focusQuietly(noBtn); }
+  }
+
+  function kidAnswer(text) {
+    kidEl.textContent = "";
+    var b = el("div", "bubble agent");
+    b.appendChild(el("span", "who", "Ask the Grandkid"));
+    b.appendChild(document.createTextNode(text));
+    kidEl.appendChild(b);
+    scrollBottom(kidScreen);
+    focusQuietly(b);
+    return b;
+  }
+
+  function onNo(d, check, yesBtn, noBtn, silence) {
+    if (resolved) { return; }
+    resolved = true;
+    check.disabled = yesBtn.disabled = true;
+    noBtn.disabled = silence.disabled = true;
+    kidAnswer("Answer sent: No, it wasn't me.");
+    addGrandma("answer-bad", "Ask the Grandkid → Grandma", "Don't send money. " + d.name + " says it wasn't him.");
+    vaccineEl.hidden = false;
+    vaccineEl.textContent = "Added to the family vaccine as a fingerprint (not the raw account). Another family that sees the same account gets: “This account was reported as a scam.” No family data is shared.";
+    setHint("Done. Press Restart, or switch the scenario above to try another answer.");
+  }
+
