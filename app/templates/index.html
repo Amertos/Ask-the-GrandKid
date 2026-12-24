@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Ask the Grandkid — a scam check for families{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow">Scam check for families</p>
+    <h1>AI can guess.<br>Your family knows.</h1>
+    <p class="lede">Grandma gets a message: “Hi Grandma, it's Marko, send €300.” No new app. She forwards it to the family agent. We ask the real Marko: “Is this you?”</p>
+    <div class="hero-actions">
+      <a class="btn primary" href="/judge">Try judge mode</a>
+      <a class="btn secondary" href="#how">See how it works</a>
+    </div>
+    <p class="small">No registration. No login. The demo sends no real emails.</p>
+  </div>
+
+  <div class="hero-art" aria-hidden="true">
+    <div class="art-bubble art-scam">
+      <span class="art-tag">Forwarded message</span>
+      “Hi Grandma, it's Marko. Send €300 to account 160-1234567890123-12. Don't tell mom.”
+    </div>
+    <div class="art-bubble art-ask">
+      <span class="art-tag">Agent → Marko</span>
+      “Is this really you?”
+    </div>
+    <div class="art-bubble art-safe">
+      <span class="art-tag">Marko → Grandma</span>
+      “No, it wasn't me. Do not send money.”
+    </div>
+  </div>
+</section>
+
+<section class="section" id="how" aria-labelledby="how-title">
+  <div class="section-head">
+    <p class="eyebrow">Three steps</p>
+    <h2 id="how-title">One forward. One real answer.</h2>
+  </div>
+  <ol class="steps-grid">
+    <li class="step-card">
+      <span class="step-num">01</span>
+      <h3>Grandma forwards</h3>
+      <p>She forwards the suspicious message to the family agent. No link, no app to install.</p>
+    </li>
+    <li class="step-card">
+      <span class="step-num">02</span>
+      <h3>We ask the real person</h3>
+      <p>The agent finds who the message claims to be and asks that family member: “Is this you?”</p>
+    </li>
+    <li class="step-card">
+      <span class="step-num">03</span>
+      <h3>Grandma gets a clear reply</h3>
+      <p><strong>No</strong> → “Do not send money.” <strong>Yes</strong> → “Marko confirmed this request: €300 to account …”. <strong>No answer</strong> → “Call Marko on his old number.”</p>
+    </li>
+  </ol>
+  <p class="callout">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+    <span>The agent never answers “It's safe.” It only reports what the real person confirmed.</span>
+  </p>
+</section>
+
+<section class="section split" aria-labelledby="safety-title">
+  <div class="section-head">
+    <p class="eyebrow">Private by design</p>
+    <h2 id="safety-title">Careful with the people it protects.</h2>
+    <p>Built for a grandmother, not for an attacker. Confirmation takes one deliberate click, and nothing valuable is kept longer than needed.</p>
+  </div>
+  <ul class="check-list">
+    <li><span class="tick" aria-hidden="true">✓</span><span>Confirmation only by pressing a button. Opening the link never confirms anything.</span></li>
+    <li><span class="tick" aria-hidden="true">✓</span><span>The link works once and expires.</span></li>
+    <li><span class="tick" aria-hidden="true">✓</span><span>Messages and screenshots are deleted after 7 days.</span></li>
+    <li><span class="tick" aria-hidden="true">✓</span><span>Shared account and phone numbers are stored only as a one-way fingerprint.</span></li>
+    <li><span class="tick" aria-hidden="true">✓</span><span>The agent acts only on addresses confirmed by the family.</span></li>
+  </ul>
+</section>
+
+<section class="cta-band" aria-labelledby="cta-title">
+  <div>
+    <h2 id="cta-title">Try both phones in 30 seconds.</h2>
+    <p>No sign-up. No real emails. Just press “No, it wasn't me” on Marko's phone.</p>
+  </div>
+  <a class="btn primary" href="/judge">Open judge mode</a>
+</section>
+{% endblock %}
