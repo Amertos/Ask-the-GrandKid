@@ -368,3 +368,71 @@ def confirm(conn, token: str, action: str, amount: str | None = None,
     return {"ok": True, "status": "yes"}
 
 
+# ---------------------------------------------------------------- background jobs
+
+def process_timeouts(conn, now: datetime | None = None) -> list[dict]:
+    now = now or utcnow()
+    rows = conn.execute(
+        "SELECT * FROM verification WHERE status = 'pending' AND ask_expires_at IS NOT NULL "
+        "AND ask_expires_at <= ?",
+        (iso(now),),
+    ).fetchall()
+    results = []
+    for ver in rows:
+        members = family_members(conn, ver["family_id"])
+        asked = {
+            r["member_id"]
+            for r in conn.execute(
+                "SELECT member_id FROM verification_ask WHERE verification_id = ?",
+                (ver["id"],),
+            ).fetchall()
+        }
+        candidates = [
+            m for m in members
+            if m["id"] != ver["sender_member_id"] and m["id"] not in asked
+        ]
+        if candidates:
+            nxt = candidates[0]  # already ordered by ask_order, id
+            res = _start_ask(conn, ver, nxt, now)
+            results.append({"verification_id": ver["id"], "action": "asked_next",
+                            "member_id": res["asked_member_id"]})
+            continue
+
+        conn.execute(
+            "UPDATE verification SET status = 'timeout', token_hash = NULL, "
+            "ask_expires_at = NULL WHERE id = ?",
+            (ver["id"],),
+        )
+        conn.commit()
+        target = get_member(conn, ver["claimed_person_id"])
+        sender = get_member(conn, ver["sender_member_id"])
+        if target is not None:
+            phone_txt = f" na stari broj {target['phone']}" if target["phone"] else " na stari broj"
+            name_acc = _accusative(target["name"], target["gender"])
+            msg = f"Još nije potvrđeno. Pozovi {name_acc}{phone_txt}."
+        else:
+            msg = "Još nije potvrđeno. Pozovi osobu na stari broj."
+        if sender is not None:
+            mail.send_email(sender["email"], "Još nije potvrđeno", msg)
+        results.append({"verification_id": ver["id"], "action": "fallback"})
+    return results
+
+
+def cleanup(conn, now: datetime | None = None) -> int:
+    now = now or utcnow()
+    cur = conn.execute(
+        "DELETE FROM verification WHERE delete_at IS NOT NULL AND delete_at <= ?",
+        (iso(now),),
+    )
+    conn.execute(
+        "DELETE FROM processed_message WHERE processed_at <= ?",
+        (iso(now - timedelta(days=settings.retention_days)),),
+    )
+    conn.commit()
+    return cur.rowcount
+
+
+def run_jobs() -> None:
+    with db.connect() as conn:
+        process_timeouts(conn)
+        cleanup(conn)
