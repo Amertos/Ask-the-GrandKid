@@ -58,3 +58,43 @@ def _page(request: Request, name: str, context: dict | None = None,
     if context:
         ctx.update(context)
     return templates.TemplateResponse(request, name, ctx, status_code=status_code)
+
+
+@app.get("/health")
+def health():
+    return {"ok": True}
+
+
+@app.get("/")
+def index(request: Request):
+    return _page(request, "index.html")
+
+
+@app.get("/judge")
+def judge(request: Request):
+    return _page(request, "judge.html")
+
+
+@app.get("/privacy")
+def privacy(request: Request):
+    return _page(request, "privacy.html")
+
+
+# ------------------------------------------------------------------ confirm
+
+@app.get("/confirm/{token}")
+def confirm_page(request: Request, token: str):
+    with db.connect() as conn:
+        info = service.get_confirm_info(conn, token)
+    if info["state"] != "pending":
+        return _page(request, "message.html",
+                     {"title": "Link is not valid", "message": info["message"]},
+                     status_code=info["status_code"])
+    ver = info["verification"]
+    return _page(request, "confirm.html", {
+        "token": token,
+        "ver": ver,
+        "member": info["member"],
+        "error": None,
+        "form_amount": ver["amount"] or "",
+        "form_account": ver["account"] or "",
