@@ -618,3 +618,83 @@ label { font-weight: 600; }
   border-radius: 26px;
   background: #fbf8f1;
   scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+.screen-bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.45rem 0.95rem 0.35rem;
+  background: rgba(251, 248, 241, 0.94);
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  backdrop-filter: blur(4px);
+}
+.screen-body {
+  display: grid;
+  gap: 0.55rem;
+  align-content: start;
+  padding: 0.35rem 0.75rem 1rem;
+}
+
+.bubble {
+  margin: 0;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid #ddd5c5;
+  border-radius: 16px 16px 16px 5px;
+  background: #ede8dc;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  box-shadow: 0 1px 0 rgba(31, 27, 22, 0.04);
+  animation: bubble-in 0.24s ease-out both;
+}
+.bubble.incoming { background: #ffffff; border-color: #d3cbbb; }
+.bubble.agent { background: var(--accent-wash); border-color: #b5cbd9; border-radius: 16px 16px 5px 16px; }
+.bubble.answer-bad { background: var(--bad-bg); border-color: var(--bad); border-left: 5px solid var(--bad); color: #5e0f0a; font-weight: 700; }
+.bubble.answer-good { background: var(--good-bg); border-color: var(--good); border-left: 5px solid var(--good); color: #0a4721; font-weight: 700; }
+.bubble.answer-warn { background: var(--warn-bg); border-color: var(--warn); border-left: 5px solid var(--warn); color: #4d2f00; font-weight: 700; }
+.bubble:focus { outline: 3px solid var(--accent-strong); outline-offset: 2px; }
+.bubble .who {
+  display: block;
+  margin-bottom: 0.2rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+@keyframes bubble-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+.screen-body h3 {
+  margin: 0.3rem 0 0;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.phone-meta { margin: 0; font-size: 0.88rem; color: var(--ink-soft); }
+.phone-meta strong {
+  display: inline-block;
+  min-width: 4.6rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.screen-body .checkbox-row {
+  margin: 0;
+  padding: 0.55rem 0.65rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.screen-body .checkbox-row label { font-size: 0.9rem; font-weight: 500; }
