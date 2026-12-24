@@ -298,3 +298,73 @@ def get_confirm_info(conn, token: str) -> dict:
     if ver["status"] in ("yes", "no") or ver["used_at"]:
         return {"state": "answered", "status_code": 409,
                 "message": "This link has already been used."}
+    if ver["status"] != "pending":
+        return {"state": "invalid", "status_code": 410,
+                "message": "This link is no longer valid."}
+    if not ver["token_expires_at"] or parse_iso(ver["token_expires_at"]) <= now:
+        return {"state": "expired", "status_code": 410,
+                "message": "This link has expired. Call the family member on the old number."}
+    member = get_member(conn, ver["asked_member_id"])
+    return {"state": "pending", "verification": ver, "member": member}
+
+
+def confirm(conn, token: str, action: str, amount: str | None = None,
+            account: str | None = None, confirmed: bool = False) -> dict:
+    now = utcnow()
+    ver = find_by_token(conn, token)
+    if ver is None or ver["status"] in ("clarify", "ignored"):
+        return {"ok": False, "error": "invalid_link", "status_code": 410}
+    if ver["status"] in ("yes", "no") or ver["used_at"]:
+        return {"ok": False, "error": "already_answered", "status_code": 409}
+    if ver["status"] != "pending":
+        return {"ok": False, "error": "invalid_link", "status_code": 410}
+    if not ver["token_expires_at"] or parse_iso(ver["token_expires_at"]) <= now:
+        return {"ok": False, "error": "expired", "status_code": 410}
+
+    action = (action or "").strip().lower()
+    if action not in ("yes", "no"):
+        return {"ok": False, "error": "bad_action", "status_code": 400}
+
+    member = get_member(conn, ver["asked_member_id"])
+    sender = get_member(conn, ver["sender_member_id"])
+    if member is None or sender is None:
+        return {"ok": False, "error": "invalid_link", "status_code": 410}
+
+    if action == "no":
+        conn.execute(
+            "UPDATE verification SET status = 'no', used_at = ?, answer_amount = NULL, "
+            "answer_account = NULL WHERE id = ?",
+            (iso(now), ver["id"]),
+        )
+        ver = conn.execute("SELECT * FROM verification WHERE id = ?", (ver["id"],)).fetchone()
+        add_to_vaccine(conn, ver, now)
+        conn.commit()
+        pronoun = "ona" if (member["gender"] or "m") == "f" else "on"
+        mail.send_email(
+            sender["email"], "Ne šalji novac",
+            f"Ne šalji novac. {member['name']} kaže da to nije {pronoun}.",
+        )
+        return {"ok": True, "status": "no"}
+
+    # action == "yes"
+    amount = (amount or "").strip()
+    account = (account or "").strip()
+    if not amount or not account:
+        return {"ok": False, "error": "missing_amount_account", "status_code": 400}
+    if not confirmed:
+        return {"ok": False, "error": "not_confirmed", "status_code": 400}
+
+    conn.execute(
+        "UPDATE verification SET status = 'yes', used_at = ?, answer_amount = ?, "
+        "answer_account = ? WHERE id = ?",
+        (iso(now), amount, account, ver["id"]),
+    )
+    conn.commit()
+    verb = "potvrdila" if (member["gender"] or "m") == "f" else "potvrdio"
+    mail.send_email(
+        sender["email"], "Zahtev je potvrđen",
+        f"{member['name']} je {verb} ovaj zahtev: {amount} na račun {account}.",
+    )
+    return {"ok": True, "status": "yes"}
+
+
