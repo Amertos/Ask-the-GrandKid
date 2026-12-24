@@ -208,3 +208,52 @@
     setHint("Done. Press Restart, or switch the scenario above to try another answer.");
   }
 
+  function onYes(d, check, yesBtn, noBtn, silence) {
+    if (resolved || !check.checked) { return; }
+    resolved = true;
+    check.disabled = yesBtn.disabled = true;
+    noBtn.disabled = silence.disabled = true;
+    kidAnswer("Answer sent: Yes — I confirm " + d.amount + " to " + d.account + ".");
+    addGrandma("answer-good", "Ask the Grandkid → Grandma", d.name + " confirmed this request: " + d.amount + " to account " + d.account + ".");
+    setHint("Done. Notice it says exactly what was confirmed, not “It's safe”.");
+  }
+
+  function onSilence(d, check, yesBtn, noBtn, silence) {
+    if (resolved) { return; }
+    resolved = true;
+    check.disabled = yesBtn.disabled = true;
+    noBtn.disabled = silence.disabled = true;
+    kidEl.textContent = "";
+    var b1 = el("div", "bubble agent");
+    b1.appendChild(el("span", "who", "Ask the Grandkid"));
+    b1.appendChild(document.createTextNode("Waiting for " + d.name + "…"));
+    kidEl.appendChild(b1);
+    scrollBottom(kidScreen);
+    focusQuietly(b1);
+    setHint("Nobody answered yet. The agent asks the next family member.");
+
+    later(function () {
+      var b2 = el("div", "bubble agent");
+      b2.appendChild(el("span", "who", "Ask the Grandkid"));
+      b2.appendChild(document.createTextNode("No answer from " + d.name + ". Asking the next family member: Ana…"));
+      kidEl.appendChild(b2);
+      scrollBottom(kidScreen);
+      later(function () {
+        var b3 = el("div", "bubble agent");
+        b3.appendChild(el("span", "who", "Ask the Grandkid"));
+        b3.appendChild(document.createTextNode("Ana didn't answer either."));
+        kidEl.appendChild(b3);
+        scrollBottom(kidScreen);
+        var answer = addGrandma("answer-warn", "Ask the Grandkid → Grandma", d.noAnswer);
+        focusQuietly(answer);
+        setHint("Done. No answer means: not confirmed, no money.");
+      }, 900);
+    }, 900);
+  }
+
+  resetBtn.addEventListener("click", function () { reset(); });
+  btnMarko.addEventListener("click", function () { setScenario("marko"); });
+  btnUnclear.addEventListener("click", function () { setScenario("unclear"); });
+
+  reset();
+})();
