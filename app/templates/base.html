@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Ask the Grandkid: a scam check for families. Grandma forwards a suspicious message, and we ask the real grandkid.">
+  <meta name="theme-color" content="#f5f0e6">
+  <title>{% block title %}Ask the Grandkid{% endblock %}</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f1b16'/%3E%3Cpath d='M8 9h16v10H15l-5 4v-4H8z' fill='none' stroke='%23f5f0e6' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v10H10l-5 4V5Z"/><path d="M8 9h8M8 12h5"/></svg>
+        </span>
+        <span>Ask the Grandkid</span>
+      </a>
+      <nav aria-label="Main">
+        <a href="/judge"{% if request.url.path == "/judge" %} aria-current="page"{% endif %}>Try it</a>
+        <a href="/privacy"{% if request.url.path == "/privacy" %} aria-current="page"{% endif %}>Privacy</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer">
+    <div class="wrap footer-row">
+      <p>AI can guess. Your family knows. Judge mode needs no registration and sends no real emails.</p>
+      <nav aria-label="Footer">
+        <a href="/judge">Try it</a>
+        <a href="/privacy">Privacy</a>
+      </nav>
+    </div>
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
