@@ -98,3 +98,43 @@ def confirm_page(request: Request, token: str):
         "error": None,
         "form_amount": ver["amount"] or "",
         "form_account": ver["account"] or "",
+    })
+
+
+@app.post("/confirm/{token}")
+async def confirm_submit(request: Request, token: str):
+    raw = (await request.body()).decode("utf-8", errors="replace")
+    form = {k: v[0] for k, v in parse_qs(raw, keep_blank_values=True).items()}
+    action = (form.get("action") or "").strip().lower()
+    amount = form.get("amount", "")
+    account = form.get("account", "")
+    confirmed = (form.get("confirm") or "").strip().lower() in ("1", "yes", "on", "true")
+
+    with db.connect() as conn:
+        result = service.confirm(conn, token, action, amount, account, confirmed)
+        info = service.get_confirm_info(conn, token)
+
+    if result["ok"]:
+        if result["status"] == "no":
+            msg = "You said this was not you. Your family was notified: do not send money."
+        else:
+            msg = "You confirmed this request. Your family was notified."
+        return _page(request, "message.html", {"title": "Answer sent", "message": msg})
+
+    code = result["status_code"]
+    if result["error"] in ("missing_amount_account", "not_confirmed", "bad_action"):
+        error_text = {
+            "missing_amount_account": "Enter the amount and the account number before confirming.",
+            "not_confirmed": "Tick the box to confirm the amount and account.",
+            "bad_action": "Choose Yes or No.",
+        }[result["error"]]
+        if info["state"] == "pending":
+            return _page(request, "confirm.html", {
+                "token": token,
+                "ver": info["verification"],
+                "member": info["member"],
+                "error": error_text,
+                "form_amount": amount,
+                "form_account": account,
+            }, status_code=code)
+        info = {"message": "This link is no longer valid.", "status_code": code}
