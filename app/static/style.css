@@ -1,0 +1,120 @@
+/* Ask the Grandkid — warm editorial look, built for large text and keyboard use. */
+:root {
+  --paper: #f5f0e6;
+  --paper-deep: #ece4d4;
+  --surface: #fffdf8;
+  --ink: #1f1b16;
+  --ink-soft: #3c362e;
+  --muted: #655d51;
+  --line: #dcd3c3;
+  --line-strong: #bfb5a2;
+  --accent: #1f4d6b;
+  --accent-strong: #163b53;
+  --accent-wash: #e6eef4;
+  --mark: #c9862f;
+  --bad: #a02b1e;
+  --bad-bg: #fbe8e3;
+  --good: #24613c;
+  --good-bg: #e6f2e9;
+  --warn: #7c4c05;
+  --warn-bg: #fdf0d5;
+  --shadow: 0 22px 44px -28px rgba(60, 42, 20, 0.4);
+  --shadow-soft: 0 12px 26px -20px rgba(60, 42, 20, 0.35);
+  --radius-lg: 22px;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+  --font-body: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --wrap: 76rem;
+  --z-header: 10;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html {
+  font-size: 18px;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  overflow-x: hidden;
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(1100px 560px at 88% -8%, rgba(201, 134, 47, 0.16), transparent 62%),
+    radial-gradient(900px 520px at -12% 18%, rgba(31, 77, 107, 0.1), transparent 58%);
+  background-repeat: no-repeat;
+  color: var(--ink);
+  font-family: var(--font-body);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  text-wrap: balance;
+  margin: 0 0 0.6rem;
+}
+h1 { font-size: clamp(2.1rem, 5.2vw, 3.4rem); }
+h2 { font-size: clamp(1.45rem, 2.6vw, 1.95rem); margin-bottom: 0.5rem; }
+h3 { font-size: 1.2rem; letter-spacing: 0; }
+
+p { margin: 0 0 1rem; text-wrap: pretty; }
+a { color: var(--accent); text-decoration-thickness: 1.5px; text-underline-offset: 2px; }
+a:hover { text-decoration-thickness: 2px; }
+
+:focus-visible {
+  outline: 3px solid var(--accent-strong);
+  outline-offset: 3px;
+}
+
+.skip {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--surface);
+  color: var(--ink);
+  padding: 0.5rem 1rem;
+  z-index: 100;
+  border-radius: 0 0 10px 0;
+  font-weight: 600;
+}
+.skip:focus { left: 0.5rem; top: 0.5rem; }
+
+.wrap {
+  width: min(100% - 2.2rem, var(--wrap));
+  margin-inline: auto;
+}
+
+/* ---------------- header & footer ---------------- */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+  background: rgba(245, 240, 230, 0.9);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(10px);
+}
+.header-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding-block: 0.7rem;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
