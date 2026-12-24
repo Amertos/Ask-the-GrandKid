@@ -138,3 +138,50 @@ async def confirm_submit(request: Request, token: str):
                 "form_account": account,
             }, status_code=code)
         info = {"message": "This link is no longer valid.", "status_code": code}
+
+    return _page(request, "message.html",
+                 {"title": "Link is not valid", "message": info["message"]},
+                 status_code=code)
+
+
+# ------------------------------------------------------------------ inbox
+
+@app.post("/hooks/agentboxd")
+async def agentboxd_webhook(request: Request):
+    """Signed Agentboxd webhook: raw-body HMAC check, then handle the event."""
+    raw = await request.body()
+    if not settings.agentboxd_webhook_secret:
+        raise HTTPException(status_code=503, detail="agentboxd webhook not configured")
+    ok = agentboxd.verify_webhook(
+        request.headers.get("x-mailroom-signature"),
+        request.headers.get("x-mailroom-timestamp"),
+        raw,
+        settings.agentboxd_webhook_secret,
+    )
+    if not ok:
+        raise HTTPException(status_code=401, detail="invalid signature")
+    try:
+        event = json.loads(raw.decode("utf-8"))
+    except Exception:  # noqa: BLE001
+        raise HTTPException(status_code=400, detail="invalid JSON")
+    with db.connect() as conn:
+        result = service.handle_agentboxd_event(conn, event)
+    return {"ok": True, "status": result.get("status")}
+
+
+@app.post("/ingest")
+async def ingest(request: Request):
+    provided = request.headers.get("x-webhook-secret", "")
+    if not webhook_secret_ok(provided):
+        raise HTTPException(status_code=401, detail="invalid webhook secret")
+    try:
+        data = await request.json()
+    except Exception:  # noqa: BLE001
+        raise HTTPException(status_code=400, detail="invalid JSON")
+    from_email = (data.get("from_email") or data.get("from") or data.get("sender") or "").strip()
+    text = data.get("text") or data.get("body") or ""
+    if not from_email or not isinstance(text, str):
+        raise HTTPException(status_code=400, detail="from_email and text are required")
+    with db.connect() as conn:
+        result = service.handle_inbound(conn, from_email, text, data.get("subject", ""))
+    return {"ok": True, "status": result.get("status")}
