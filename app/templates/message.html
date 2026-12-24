@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} — Ask the Grandkid{% endblock %}
+{% block content %}
+<section class="confirm-card result-card">
+  <p class="eyebrow">Ask the Grandkid</p>
+  <h1>{{ title }}</h1>
+  <p class="lede">{{ message }}</p>
+  <p><a class="btn secondary" href="/">Back to start</a></p>
+</section>
+{% endblock %}
