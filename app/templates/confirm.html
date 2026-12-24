@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Is this you? — Ask the Grandkid{% endblock %}
+{% block content %}
+<section class="confirm-card">
+  <header class="confirm-head">
+    <p class="eyebrow">One-time check</p>
+    <h1>Is this you, {{ member.name }}?</h1>
+    <p class="lede">Grandma got a message that claims to be from you. Check the amount and the account before you answer.</p>
+  </header>
+
+  {% if error %}
+  <p class="alert" role="alert">{{ error }}</p>
+  {% endif %}
+
+  <figure class="msg-card">
+    <figcaption class="msg-label">The message Grandma forwarded</figcaption>
+    <blockquote class="msg">{{ ver.message_text }}</blockquote>
+    <dl class="msg-facts">
+      <div>
+        <dt>Amount</dt>
+        <dd>{{ ver.amount or "Not stated" }}</dd>
+      </div>
+      <div>
+        <dt>Account</dt>
+        <dd class="mono">{{ ver.account or "Not stated" }}</dd>
+      </div>
+    </dl>
+  </figure>
+
+  <form method="post" action="/confirm/{{ token }}" class="confirm-form">
+    <section class="answer answer-no" aria-labelledby="no-title">
+      <h2 id="no-title">No — it's not me</h2>
+      <p>If you did not send this message, say no. Grandma gets “Do not send money.” right away.</p>
+      <button class="btn no btn-wide" type="submit" name="action" value="no" formnovalidate>No, it wasn't me</button>
+    </section>
+
+    <section class="answer answer-yes" aria-labelledby="yes-title">
+      <h2 id="yes-title">Yes — it's me</h2>
+      <p>Confirm the exact amount and the exact account. Press Yes only if you really sent this request.</p>
+
+      <label for="amount">Amount</label>
+      <input id="amount" name="amount" type="text" value="{{ form_amount }}" autocomplete="off" required>
+
+      <label for="account">Account number</label>
+      <input id="account" name="account" type="text" value="{{ form_account }}" autocomplete="off" required>
+
+      <div class="checkbox-row">
+        <input id="confirm" name="confirm" type="checkbox" value="1" required>
+        <label for="confirm">I confirm this amount and this account are mine.</label>
+      </div>
+
+      <button class="btn yes btn-wide" type="submit" name="action" value="yes">Yes, it's me</button>
+    </section>
+  </form>
+
+  <p class="small">This link works only once and expires after 24 hours. If you are not sure, press No.</p>
+</section>
+{% endblock %}
