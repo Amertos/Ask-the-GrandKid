@@ -78,3 +78,73 @@
 
   function setHint(text) { hintEl.textContent = text; }
 
+  function setScenario(name) {
+    current = name;
+    btnMarko.classList.toggle("active", name === "marko");
+    btnMarko.setAttribute("aria-pressed", name === "marko" ? "true" : "false");
+    btnUnclear.classList.toggle("active", name === "unclear");
+    btnUnclear.setAttribute("aria-pressed", name === "unclear" ? "true" : "false");
+    reset();
+  }
+
+  function reset() {
+    clearTimers();
+    resolved = false;
+    var d = DATA[current];
+    grandmaEl.textContent = "";
+    kidEl.textContent = "";
+    vaccineEl.hidden = true;
+    vaccineEl.textContent = "";
+    grandmaScreen.scrollTop = 0;
+    kidScreen.scrollTop = 0;
+
+    if (current === "marko") {
+      addGrandma("incoming", "Suspicious message on Grandma's phone", d.scam);
+      addGrandma("agent", "Ask the Grandkid", "Grandma forwards it to the agent. No app needed.");
+      setHint("Try it: on Marko's phone, press “No, it wasn't me”.");
+      showKidCard(d, false);
+    } else {
+      addGrandma("incoming", "Suspicious message on Grandma's phone", d.scam);
+      addGrandma("agent", "Ask the Grandkid", "No name in the message. The agent does not guess.");
+      addGrandma("agent", "Ask the Grandkid", "Who do you think this looks like?");
+      var replyBtn = el("button", "btn secondary", "Grandma replies: “Marko”");
+      replyBtn.type = "button";
+      replyBtn.addEventListener("click", function () {
+        replyBtn.disabled = true;
+        addGrandma("incoming", "Grandma", "Marko");
+        showKidCard(d, true);
+        setHint("Now on Marko's phone, press “No, it wasn't me” or confirm with “Yes, it's me”.");
+      });
+      kidEl.appendChild(el("p", "waiting", "Waiting for Grandma's answer…"));
+      kidEl.appendChild(replyBtn);
+      setHint("Try it: on Grandma's phone, press “Grandma replies: Marko”.");
+    }
+  }
+
+  function showKidCard(d, focusNo) {
+    kidEl.textContent = "";
+
+    kidEl.appendChild(el("h3", null, "We ask the real grandkid"));
+    kidEl.appendChild(el("p", "phone-meta", "From: Ask the Grandkid"));
+    var q = el("div", "bubble agent");
+    q.appendChild(el("span", "who", "Ask the Grandkid"));
+    q.appendChild(document.createTextNode("Grandma got a message that claims to be from you. " + d.question));
+    kidEl.appendChild(q);
+
+    var quote = el("blockquote", "bubble incoming", d.scam);
+    kidEl.appendChild(quote);
+
+    var meta = el("div", "phone-meta");
+    meta.appendChild(el("strong", null, "Amount:"));
+    meta.appendChild(document.createTextNode(" " + d.amount));
+    kidEl.appendChild(meta);
+
+    var meta2 = el("div", "phone-meta");
+    meta2.appendChild(el("strong", null, "Account:"));
+    meta2.appendChild(document.createTextNode(" " + d.account));
+    kidEl.appendChild(meta2);
+
+    var checkRow = el("div", "checkbox-row");
+    var check = document.createElement("input");
+    check.type = "checkbox";
+    check.id = "judge-confirm";
