@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Privacy — Ask the Grandkid{% endblock %}
+{% block content %}
+<section class="prose">
+  <p class="eyebrow">Privacy</p>
+  <h1>What we keep, and for how long.</h1>
+  <p class="lede">Ask the Grandkid helps a family check a suspicious message. This page explains what we keep.</p>
+
+  <h2>What we store</h2>
+  <ul>
+    <li>Family contacts: name, email address and phone number. They are used only inside that family and are not shared with other families.</li>
+    <li>The message you forward and any screenshot: kept for <strong>7 days</strong>, then deleted.</li>
+    <li>Account and phone numbers from suspicious messages: stored only as a one-way fingerprint (HMAC-SHA256) for the family “vaccine”. We cannot read the original number from the fingerprint.</li>
+  </ul>
+
+  <h2>What we send</h2>
+  <ul>
+    <li>An email to the family member who is asked: “Is this you?” with a one-time link.</li>
+    <li>An answer to the person who forwarded the message.</li>
+    <li>If another family already reported the same account or phone, a generic warning: “This account was reported as a scam.” We never reveal anything about that other family.</li>
+  </ul>
+
+  <h2>Your choice</h2>
+  <p>By registering a family, you agree to these rules and to warnings being shared with other families in fingerprint form only. To delete a family’s data, contact the team.</p>
+
+  <p class="small">This is a hackathon project. Always call the person on a number you already know before sending money.</p>
+</section>
+{% endblock %}
