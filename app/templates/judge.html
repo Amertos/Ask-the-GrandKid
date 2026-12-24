@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Judge mode — Ask the Grandkid{% endblock %}
+{% block content %}
+<section class="judge-wrap">
+  <div class="judge-head">
+    <div>
+      <p class="eyebrow">Judge mode</p>
+      <h1>Two phones. Thirty seconds.</h1>
+      <p class="lede">Grandma forwards a suspicious message. We ask the real grandkid. No registration, no login, and no real emails are sent.</p>
+    </div>
+    <button type="button" id="btn-reset" class="btn secondary">Restart</button>
+  </div>
+
+  <div class="judge-bar">
+    <div class="scenario-buttons" role="group" aria-label="Scenarios">
+      <button type="button" id="scenario-marko" class="pill active" aria-pressed="true"><span class="pill-kicker">Scenario A</span>Scam message: “Marko needs €300”</button>
+      <button type="button" id="scenario-unclear" class="pill" aria-pressed="false"><span class="pill-kicker">Scenario B</span>“Grandma, it's me” — no name</button>
+    </div>
+    <p id="hint" class="hint" aria-live="polite">Try it: on Marko's phone, press “No, it wasn't me”.</p>
+  </div>
+
+  <div class="phones">
+    <section class="phone-col" aria-labelledby="grandma-title">
+      <h2 id="grandma-title" class="phone-title">Grandma's phone</h2>
+      <div class="phone">
+        <div class="screen" id="grandma-screen" aria-live="polite">
+          <div class="screen-bar" aria-hidden="true"><span>9:41</span><span>●●●</span></div>
+          <div id="grandma-messages" class="screen-body"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="phone-col" aria-labelledby="grandson-title">
+      <h2 id="grandson-title" class="phone-title">Marko's phone</h2>
+      <div class="phone">
+        <div class="screen" id="grandson-screen" aria-live="polite">
+          <div class="screen-bar" aria-hidden="true"><span>9:41</span><span>●●●</span></div>
+          <div id="grandson-content" class="screen-body"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <p id="vaccine-note" class="note" hidden></p>
+
+  <noscript>
+    <p class="alert">Judge mode needs JavaScript for the two-phone simulation. Please enable JavaScript.</p>
+  </noscript>
+</section>
+{% endblock %}
+{% block scripts %}<script src="/static/judge.js" defer></script>{% endblock %}
