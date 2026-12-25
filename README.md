@@ -10,7 +10,7 @@ Plan po fazama: [FAZE.md](FAZE.md).
 
 ## Status
 
-Day 1–2 skeleton + core flow. Working now:
+Day 1–2-3 skeleton + core flow. Working now:
 
 - `POST /ingest` — inbox webhook (secret protected). Unknown senders are ignored silently.
 - Core flow: forward → find claimed person → ask verified family member → DA / NE / no answer → reply to grandma.
