@@ -88,3 +88,83 @@ def _mock_agentboxd(monkeypatch, handler):
     )
     return requests
 
+
+# ------------------------------------------------------------------ inbound signature
+
+def test_webhook_signature_is_required(client):
+    _seed()
+    event = _event()
+    assert _post_event(client, event, signature="0" * 64).status_code == 401
+    assert _post_event(client, event, secret="wrong-secret").status_code == 401
+    assert _post_event(client, event, ts=int(time.time()) - 301).status_code == 401
+    assert client.post("/hooks/agentboxd", json=event).status_code == 401
+    assert mail.OUTBOX == []
+    with db.connect() as conn:
+        assert conn.execute("SELECT COUNT(*) FROM verification").fetchone()[0] == 0
+
+
+def test_webhook_not_configured_returns_503(client, monkeypatch):
+    monkeypatch.setattr(settings, "agentboxd_webhook_secret", "")
+    assert _post_event(client, _event()).status_code == 503
+
+
+# ------------------------------------------------------------------ inbound flow
+
+def test_webhook_asks_member_and_handles_message_once(client):
+    fam = _seed()
+    event = _event(fam, message_id="msg-1", from_addr=f"Milica <{fam['baka'].upper()}>")
+    r = _post_event(client, event)
+    assert r.status_code == 200
+    assert r.json()["status"] == "asked"
+
+    assert len(mail.OUTBOX) == 1
+    assert mail.OUTBOX[0]["to"] == fam["marko"]
+    assert "Da li si ovo ti?" in mail.OUTBOX[0]["body"]
+    token = token_from_last_mail()
+
+    # Same message delivered again as message.enriched -> must not ask twice.
+    r2 = _post_event(client, _event(fam, message_id="msg-1", event_type="message.enriched"))
+    assert r2.json()["status"] == "duplicate"
+    assert len(mail.OUTBOX) == 1
+    with db.connect() as conn:
+        assert conn.execute("SELECT COUNT(*) FROM verification").fetchone()[0] == 1
+
+    # Marko presses No; grandma gets the answer.
+    r3 = client.post(f"/confirm/{token}", data={"action": "no"})
+    assert r3.status_code == 200
+    assert mail.OUTBOX[-1]["to"] == fam["baka"]
+    assert mail.OUTBOX[-1]["body"].startswith("Ne šalji novac.")
+
+
+def test_withheld_message_is_handled_when_released(client):
+    fam = _seed()
+    withheld = _event(fam, message_id="msg-2")
+    withheld["data"]["message"]["withheld"] = {"state": "held"}
+    withheld["data"]["message"]["text"] = ""
+    assert _post_event(client, withheld).json()["status"] == "ignored"
+    assert mail.OUTBOX == []
+
+    released = _event(fam, message_id="msg-2", event_type="message.released")
+    assert _post_event(client, released).json()["status"] == "asked"
+    assert len(mail.OUTBOX) == 1
+
+
+@pytest.mark.parametrize("mutate", [
+    lambda e: e.update(type="message.sent"),
+    lambda e: e["data"]["message"].update(withheld={"state": "pending"}),
+    lambda e: e["data"]["message"].update(auto_reply=True),
+    lambda e: e["data"]["message"].update(labels=["spf-fail"]),
+    lambda e: e["data"]["message"].update(labels=["dmarc-fail"]),
+    lambda e: e["data"]["message"].update(labels=["bounce-report"]),
+    lambda e: e["data"]["message"].update(channel="agent"),
+    lambda e: e["data"]["message"].update({"from": "no email here"}),
+])
+def test_events_we_must_ignore(client, mutate):
+    _seed()
+    event = _event()
+    mutate(event)
+    r = _post_event(client, event)
+    assert r.status_code == 200
+    assert r.json()["status"] == "ignored"
+    assert mail.OUTBOX == []
+    with db.connect() as conn:
