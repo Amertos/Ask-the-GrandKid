@@ -128,3 +128,50 @@ Važno: Agentboxd po defaultu uključuje screening („Agents get only screened 
 - [ ] Zoom 200% i širina 320px: ništa važno ne izlazi sa ekrana. Kontrast je dobar.
 - [ ] Favicon i OG slika za pregled linka na mrežama.
 - [ ] README: „Try in 30 seconds“ na prvom mestu, tabela pravilo → kod → test, screenshotovi, Agentboxd i Maritime.
+- [ ] `py -m pytest -q`: svi testovi prolaze.
+- [ ] Osoba koja nije radila na projektu prođe `/judge` bez objašnjenja. Popravi šta zbunjuje.
+
+**Gotovo kada:** nov čovek pokrene po README-u, sudija prođe demo za 30 sekundi.
+**10.1:** zamrzni funkcije. Posle samo popravke grešaka.
+
+---
+
+## Faza 8 — Video — 12.1 (rezerva 14.1)
+
+- [ ] Snimi ekran: lažna poruka → prosleđivanje → unuk dobije pitanje → NE → bakin odgovor. Ako radi, ubaci i pravi mejl.
+- [ ] Iseci čekanje. Trajanje 60–90 s. Engleski natpisi. Bez glasa (Clipchamp ili CapCut).
+- [ ] Prvih 10 s: poruka, prosleđivanje, odgovor.
+- [ ] Kratak dijagram „How it works“ i link za demo na kraju.
+- [ ] Okači video (YouTube unlisted ili MP4 u repou) i stavi link u README.
+
+**Gotovo kada:** video se otvara bez prijave i traje 60–90 s.
+
+---
+
+## Faza 9 — Devpost prijava — 13.1
+
+- [ ] Naslov i opis: problem (jedan proveren podatak sa linkom), rešenje, 30-sekundno uputstvo, šta je tuđe, tim.
+- [ ] Live link, GitHub repo, video, screenshotovi.
+- [ ] Spomeni Agentboxd i Maritime. Adaption samo ako je korišćen.
+- [ ] Svi članovi tima dodati. Proveri pravilo 16+ za Agentboxd.
+- [ ] Pošalji prijavu. Ako Devpost dozvoljava izmene, posle samo doteruj tekst.
+
+**Gotovo kada:** prijava je poslata 13.1.
+
+---
+
+## Faza 10 — Rezerva — 14–17.1
+
+- [ ] 14–15.1: doterivanje prijave i videa, sitne popravke.
+- [ ] 16.1: prođi sve linkove (live, repo, video) na tuđem telefonu i računaru.
+- [ ] 17.1: proveri live `/judge` i `/health`. Posle 20h ništa ne diraj. Rok je 23:00 GMT+1.
+
+**Gotovo kada:** predato pre roka i sve radi dan posle.
+
+---
+
+## Kratka pravila
+
+- Tajne nikad u git. Samo `.env` i podešavanja hosta.
+- Ako nešto zapne duže od jednog dana, preseci: prvo link provera, pa screenshotovi, pa registracija. Vakcina i `/judge` ostaju.
+- Posle svake završene faze: kratak unos u dnevnik (3 stavke) i mali commit.
