@@ -8,3 +8,5 @@ data/
 .tmp/
 .npmcache/
 *.log
+.freebuff/
+tests/.court/
