@@ -168,3 +168,90 @@ def test_events_we_must_ignore(client, mutate):
     assert r.json()["status"] == "ignored"
     assert mail.OUTBOX == []
     with db.connect() as conn:
+        assert conn.execute("SELECT COUNT(*) FROM verification").fetchone()[0] == 0
+
+
+def test_webhook_unknown_sender_is_ignored_silently(client):
+    _seed()
+    r = _post_event(client, _event(from_addr="stranger@example.com"))
+    assert r.json()["status"] == "ignored_unknown_sender"
+    assert mail.OUTBOX == []
+
+
+def test_webhook_uses_html_when_text_is_empty(client):
+    fam = _seed()
+    event = _event(fam, text="")
+    event["data"]["message"]["html"] = (
+        "<p>Bako, ja sam Marko, hitno mi treba 300&euro; "
+        "na račun 160-1234567890123-12.</p>"
+    )
+    r = _post_event(client, event)
+    assert r.json()["status"] == "asked"
+    assert mail.OUTBOX[0]["to"] == fam["marko"]
+
+
+# ------------------------------------------------------------------ outbound
+
+def test_send_email_uses_agentboxd_when_configured(monkeypatch):
+    monkeypatch.setattr(settings, "agentboxd_api_key", "mr_test_key")
+    monkeypatch.setattr(settings, "agentboxd_inbox_id", "inbox-1")
+    requests = _mock_agentboxd(
+        monkeypatch,
+        lambda req: httpx.Response(202, json={"id": "out-1", "status": "queued"}),
+    )
+    msg = mail.send_email("marko@example.com", "Da li si ovo ti?", "Body text")
+
+    assert msg["provider"] == "agentboxd"
+    assert msg["provider_id"] == "out-1"
+    assert msg["provider_status"] == "queued"
+    assert "error" not in msg
+    assert len(requests) == 1
+    req = requests[0]
+    assert str(req.url) == "https://api.agentboxd.com/v1/inboxes/inbox-1/messages/send"
+    assert req.headers["authorization"] == "Bearer mr_test_key"
+    assert req.headers["idempotency-key"]
+    assert json.loads(req.content) == {
+        "to": "marko@example.com",
+        "subject": "Da li si ovo ti?",
+        "text": "Body text",
+    }
+
+
+def test_send_email_records_provider_error_without_raising(monkeypatch):
+    monkeypatch.setattr(settings, "agentboxd_api_key", "mr_test_key")
+    monkeypatch.setattr(settings, "agentboxd_inbox_id", "inbox-1")
+    _mock_agentboxd(
+        monkeypatch,
+        lambda req: httpx.Response(422, json={
+            "error": {"code": "recipient_suppressed", "message": "Recipient suppressed"}
+        }),
+    )
+    msg = mail.send_email("marko@example.com", "Subject", "Body")
+    assert msg["provider"] == "agentboxd"
+    assert "recipient_suppressed" in msg["error"]
+    assert msg["body"] == "Body"
+    assert mail.OUTBOX[-1] is msg
+
+
+def test_send_email_without_key_uses_dev_outbox():
+    msg = mail.send_email("marko@example.com", "Subject", "Body")
+    assert msg["provider"] == "outbox"
+    assert "error" not in msg
+
+
+def test_register_webhook_sends_expected_payload(monkeypatch):
+    monkeypatch.setattr(settings, "agentboxd_api_key", "mr_test_key")
+    monkeypatch.setattr(settings, "agentboxd_inbox_id", "inbox-1")
+    requests = _mock_agentboxd(monkeypatch, lambda req: httpx.Response(201, json={"id": "wh-1"}))
+    result = agentboxd.register_webhook("https://ask.example/hooks/agentboxd", secret="s3cret")
+    assert result == {"id": "wh-1"}
+    req = requests[0]
+    assert str(req.url) == "https://api.agentboxd.com/v1/webhooks"
+    assert req.headers["authorization"] == "Bearer mr_test_key"
+    assert json.loads(req.content) == {
+        "url": "https://ask.example/hooks/agentboxd",
+        "events": ["message.received", "message.enriched", "message.released"],
+        "payload": "full",
+        "inbox_ids": ["inbox-1"],
+        "secret": "s3cret",
+    }
