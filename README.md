@@ -128,3 +128,35 @@ app/
   static/       style.css, judge.js
 scripts/seed.py             demo family for local tests
 scripts/register_webhook.py register the Agentboxd inbound webhook
+tests/          pytest suite
+```
+
+## Configuration
+
+See `.env.example`. Secrets stay in env only, never in git.
+
+- `APP_ENV=prod` refuses weak/empty webhook secrets.
+- `TOKEN_TTL_HOURS` (default 24), `ASK_TIMEOUT_MINUTES` (default 15), `RETENTION_DAYS` (7), `RATE_LIMIT_PER_HOUR` (10).
+- `AGENTBOXD_API_KEY`, `AGENTBOXD_INBOX_ID`, `AGENTBOXD_WEBHOOK_SECRET`, `AGENTBOXD_BASE_URL` (default `https://api.agentboxd.com`), `AGENTBOXD_TIMEOUT_SECONDS` (15). With no key and inbox, email stays in the dev outbox.
+- `.env` is loaded automatically; real environment variables win.
+- Background jobs run every minute; disable with `RUN_JOBS=0`.
+
+## Security and privacy notes
+
+- Confirmation is POST-only; opening a link (email scanners) never confirms.
+- Token is stored as SHA-256; old token is invalidated when the question moves to the next member.
+- First answer wins; later answers get “link already used”.
+- Account/phone numbers in the vaccine are only HMAC-SHA256 fingerprints; other families only see a generic warning.
+- Ingest requires `X-Webhook-Secret`; unregistered/unverified senders get no processing and no reply.
+- Agentboxd webhooks: HMAC-SHA256 signature checked against the raw body with a 5-minute timestamp window (`X-Mailroom-Signature`); without a valid signature the route returns 401. Mail with `spf-fail`/`dmarc-fail`, bounce reports, auto-replies, auto-forwarded copies, agent-channel mail and withheld content is skipped.
+- One Agentboxd message id is handled at most once, even when `message.received`, `message.enriched` and `message.released` all arrive.
+- Outbound mail errors are recorded on the message and never crash the confirmation flow.
+- Message text is untrusted data: the rule parser only extracts fields and cannot execute instructions from it.
+- Messages and screenshots are deleted after 7 days; contacts are used only inside the family.
+
+## Pending integrations (next days)
+
+- **Agentboxd**: create the inbox/key in `.env` and register the webhook on the deployed HTTPS URL (`py scripts/register_webhook.py`). The code path is ready.
+- **Maritime**: deploy the agent and document logs/screenshot.
+- Screenshots/OCR, link check, public registration with email verification.
+- Demo video (60–90 s, English captions, no voice) and Devpost submission.
