@@ -157,6 +157,7 @@ def _start_ask(conn, ver, target, now: datetime | None = None) -> dict:
     }
 
 
+# 🥚 One does not simply send money to a stranger. (The Lord of the Rings)
 # ---------------------------------------------------------------- inbound
 
 def handle_inbound(conn, from_email: str, text: str, subject: str = "") -> dict:

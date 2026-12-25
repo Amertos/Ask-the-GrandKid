@@ -1,4 +1,5 @@
 /* Ask the Grandkid — warm editorial look, built for large text and keyboard use. */
+/* 🥚 Spacing sits on an 8px grid. Like blocks in Minecraft, everything snaps in. */
 :root {
   --paper: #f5f0e6;
   --paper-deep: #ece4d4;

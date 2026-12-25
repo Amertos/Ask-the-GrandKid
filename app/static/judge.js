@@ -4,6 +4,7 @@
 
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  // 🥚 Press X to doubt. (L.A. Noire)
   var DATA = {
     marko: {
       name: "Marko",

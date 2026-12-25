@@ -8,6 +8,8 @@ import secrets
 
 from .config import settings
 
+# 🥚 Trust no one. (The X-Files)
+
 
 def normalize_identifier(value: str) -> str:
     """Normalize an account number or phone: uppercase alphanumerics only."""

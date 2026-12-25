@@ -2,53 +2,55 @@
 
 **AI can guess. Your family knows.**
 
-Grandma gets a message: “Hi Grandma, it's Marko, send €300.” No link, no app. She forwards it to the family agent. The agent asks the real Marko: “Is this you?” Marko presses **No** → Grandma gets “Do not send money.” Marko presses **Yes** → Grandma gets “Marko confirmed this request: €300 to account …”. Nobody answers → “Not confirmed yet. Call Marko on his old number.”
+Grandma gets a message: *"Bako, ja sam Marko, hitno mi treba 300€ na račun 160-1234567890123-12."*
 
-> **Try it in 30 seconds:** run the app, open `/judge`, press **“No, it wasn't me”** on Marko's phone. No registration, no login, no real emails are sent.
+She does not install anything and she does not click links. She just forwards the message to the family agent. The agent finds the **real** Marko and asks him: *"Is this you?"*
 
-Plan po fazama: [FAZE.md](FAZE.md).
+- Marko presses **No** → Grandma gets *"Ne šalji novac."*
+- Marko presses **Yes** → Grandma gets *"Marko je potvrdio ovaj zahtev: 300 EUR na račun 160-…"*
+- Nobody answers → *"Još nije potvrđeno. Pozovi Marka na stari broj."*
 
-## Status
+That is the whole idea. One forward, one question, one clear answer.
 
-Day 1–2-3 skeleton + core flow. Working now:
+> **30 second demo:** run the app, open `/judge`, press **"No, it wasn't me"** on Marko's phone.
+> No sign up, no login, no real emails. Judges get English, real families get Serbian.
 
-- `POST /ingest` — inbox webhook (secret protected). Unknown senders are ignored silently.
-- Core flow: forward → find claimed person → ask verified family member → DA / NE / no answer → reply to grandma.
-- Precise DA: the member confirms the **amount and account**; the reply says exactly what was confirmed, never “It's safe”.
-- Unclear identity (“Grandma, it's me”): agent asks grandma “Who do you think this looks like?” instead of guessing.
-- One-time expiring link; `GET /confirm/:token` only shows the page; `POST` confirms.
-- HMAC-SHA256 fingerprints for the family vaccine; warning to another family reveals nothing about the first family.
-- Timeout escalation to the next member, then fallback “call Marko on his old number”.
-- 7-day deletion job, rate limit, webhook secret, prompt-injection-safe rule parser.
-- `/judge` — two-phone simulation with NE, DA (with amount + account tick), no answer and unclear-name scenario.
-- Accessibility: large text, keyboard focus, contrast, screen-reader friendly, reduced motion.
+Phase plan and deadlines are in [FAZE.md](FAZE.md).
 
-Agentboxd email is wired: `POST /hooks/agentboxd` receives signed webhook events and `app/mail.py` sends through the Agentboxd API. It turns on when the `AGENTBOXD_*` values in `.env` are set; without them the local dev outbox is used. The Agentboxd inbox is `ask-the-grandkid@homingbox.net`. The real flow was tested with Gmail on 25.12: a forwarded scam message → “Is this you?” email → **No** → “Ne šalji novac.” reply. Still to do: Maritime deploy, screenshots/OCR, link check, public family registration, LLM extraction.
+## What actually works right now
 
-## Run locally
+- Forward a message → the agent reads it and sends the question to the right family member.
+- **Yes is precise.** Marko ticks the amount and the account before confirming. Grandma never reads "it's safe", she reads exactly what was confirmed.
+- **"Bako, ja sam"** (no name): the agent does not guess. It asks Grandma one short question first.
+- **No answer** after 15 minutes: the next family member gets asked. Then the "call him on his old number" message.
+- Confirmation link is single use and expires. Opening it does nothing, you have to press a button.
+- **Family vaccine**: a confirmed scam is stored as a fingerprint of the account, not as text. Another family that sees the same account gets "this account was reported as a scam" and nothing else.
+- Old messages are deleted after 7 days.
+- `/judge` runs completely in the browser. No network calls, no API keys.
+- Big text, keyboard focus, screen readers, reduced motion. Grandma is not 20.
 
-Requires Python 3.11+ (tested on 3.13).
+## Run it
+
+Python 3.11+ (I use 3.13).
 
 ```bash
 py -m venv .venv
-.venv\Scripts\activate            # Windows Git Bash: source .venv/Scripts/activate
+source .venv/Scripts/activate      # Windows Git Bash
 pip install -r requirements.txt
-cp .env.example .env              # change APP_SECRET_KEY and WEBHOOK_SECRET
-py scripts/seed.py                # demo family (local testing only)
+cp .env.example .env               # change APP_SECRET_KEY and WEBHOOK_SECRET
+py scripts/seed.py                 # demo family, local only
 py -m uvicorn app.main:app --reload
 ```
 
-`.env` in the project root is loaded automatically at startup; real environment variables take priority over it.
+Then open:
 
-Open:
-
-- http://localhost:8000/judge — judge mode (start here)
+- http://localhost:8000/judge — start here, it is the fun part
 - http://localhost:8000/ — landing page
-- http://localhost:8000/privacy — what is stored
+- http://localhost:8000/privacy — what is stored and for how long
 
-### Try the core flow locally
+`.env` in the project root is loaded on startup. Real environment variables win over it.
 
-With the seeded demo family (emails are verified only for local dev):
+### Poke the flow with curl
 
 ```bash
 curl -X POST http://localhost:8000/ingest \
@@ -57,106 +59,120 @@ curl -X POST http://localhost:8000/ingest \
   -d '{"from_email":"baka@example.com","text":"Bako, ja sam Marko, hitno mi treba 300€ na račun 160-1234567890123-12."}'
 ```
 
-The outbound email (with the one-time confirm link) is logged and kept in memory by the dev mailer. Open the link, press **No** → grandma's “Ne šalji novac.” email is logged.
+The email with the confirm link goes to the dev outbox (logged in the terminal). Open the link, press **No**, and Grandma's *"Ne šalji novac."* reply shows up in the log.
 
-## Real email (Agentboxd)
+## Real email with Agentboxd
 
-`app/agentboxd.py` connects the app to [Agentboxd](https://agentboxd.com) (an email inbox and API for agents).
+`app/agentboxd.py` connects the app to [Agentboxd](https://agentboxd.com), an inbox and API made for agents.
 
-1. Create an Agentboxd account (all team members must be 16+) and an inbox. Create an API key with the **Send & read** preset (`messages:send`, `messages:read`).
-2. Put these values in `.env` (never in git):
+1. Make an account (all team members 16+) and an inbox. API key with the **Send & read** preset.
+2. Put this in `.env`, never in git:
 
    ```ini
    AGENTBOXD_API_KEY=mr_...
    AGENTBOXD_INBOX_ID=<inbox id>
-   AGENTBOXD_WEBHOOK_SECRET=<random value, at least 16 characters>
+   AGENTBOXD_WEBHOOK_SECRET=<random, 16+ chars>
    AGENTBOXD_BASE_URL=https://api.agentboxd.com
    APP_BASE_URL=https://<your-public-domain>
    ```
 
-3. Deploy so the app has a public HTTPS URL, then register the inbound webhook:
+3. Deploy somewhere with HTTPS, then:
 
    ```bash
    py scripts/register_webhook.py
    ```
 
-   This creates `https://<APP_BASE_URL>/hooks/agentboxd` for events `message.received`, `message.enriched` and `message.released`, limited to your inbox, signed with `AGENTBOXD_WEBHOOK_SECRET`. You can also add it in the Agentboxd dashboard with the same URL and secret.
-4. Send a test email from the grandma address to the agent inbox. The agent checks `X-Mailroom-Signature` against the raw body, handles each message id once, ignores withheld content until it is released, skips auto-replies, bounces and SPF/DMARC failures, and runs the same flow. `/ingest` is not needed for this path.
-5. Replies and the “Is this you?” email go through `POST /v1/inboxes/{AGENTBOXD_INBOX_ID}/messages/send`. If a send fails, the error is logged and recorded on the message in `OUTBOX`; the flow does not crash.
+   It registers `https://<APP_BASE_URL>/hooks/agentboxd` for `message.received`, `message.enriched` and `message.released`, signed with your webhook secret.
 
-Without `AGENTBOXD_API_KEY` and `AGENTBOXD_INBOX_ID`, `app/mail.py` keeps using the local dev outbox. `/hooks/agentboxd` answers 503 until `AGENTBOXD_WEBHOOK_SECRET` is set.
+4. Send a test mail from the grandma address to the inbox. The agent checks `X-Mailroom-Signature` against the raw body, handles each message id once, and skips bounces, auto-replies, SPF/DMARC failures and withheld mail.
 
-Note: mail sent from another Agentboxd inbox arrives with `channel: "agent"` and is skipped on purpose; a real test must come from a normal mailbox (for example Gmail). Also, new Agentboxd workspaces screen agent mail: suspicious mail is held (`message.withheld`) and only a person releasing it in the dashboard (or a key with `messages:release`) delivers `message.released` with the content. Turn off **Agents get only screened mail** in Agentboxd Settings if every forwarded message should reach the agent right away.
+Two things that cost me an evening:
 
-## Test
+- Mail sent from **another Agentboxd inbox** arrives with `channel: "agent"` and is skipped on purpose. A real test must come from a normal mailbox like Gmail.
+- New workspaces **screen agent mail**. Suspicious mail is held until a human releases it in the dashboard. Turn off *"Agents get only screened mail"* in Settings if you want every forward to arrive right away.
+
+If `AGENTBOXD_API_KEY` or `AGENTBOXD_INBOX_ID` is missing, `app/mail.py` just uses the local outbox. `/hooks/agentboxd` answers 503 until the webhook secret is set. A failed send is written on the message in `OUTBOX`, the flow does not crash.
+
+## Tests
 
 ```bash
 py -m pytest -q
 ```
 
-Covers: webhook secret, silent ignore of unknown senders, single-use POST confirm, precise DA rule, timeout escalation and fallback, unclear name question, vaccine without leaking family data, prompt injection, HMAC determinism, 7-day cleanup, rate limit, rule extraction, Agentboxd signature/timestamp checks, event dedup, withheld/auto-reply/spoof skipping, HTML fallback, outbound Agentboxd request and error handling, webhook registration payload (37 tests).
+37 tests. They cover the webhook secret, unknown senders being ignored silently, POST-only confirm, the precise yes rule, timeouts and fallback, the unclear name question, the vaccine not leaking anything, prompt injection, 7 day cleanup, rate limit, extraction, Agentboxd signature and timestamp checks, dedup, withheld/spoof skipping, and the outbound send.
 
-## How it works
+Tests use a temporary database and empty mail credentials, so a test run can never send a real email. I learned that one the hard way (six emails to `example.com`, all bounced).
+
+## How the flow looks
 
 ```
-Grandma's email ──▶ Agentboxd ──▶ POST /hooks/agentboxd (signed) or POST /ingest (webhook secret)
+Grandma's email ──▶ Agentboxd ──▶ POST /hooks/agentboxd (signed)   or   POST /ingest (webhook secret)
                        │
                        ├─ sender must be a registered, verified family member
-                       ├─ extract claimed name / amount / account (rule parser, untrusted input)
-                       ├─ vaccine fingerprint lookup (HMAC); generic warning if another family reported it
-                       ├─ identity unclear → ask grandma “Who does it look like?”
-                       ├─ ask the real member: “Is this you?” (one-time link, 24h)
-                       │     ├─ NE → “Ne šalji novac.” + vaccine
-                       │     ├─ DA → “Marko je potvrdio ovaj zahtev: <amount> to <account>.”
-                       │     └─ no answer 15 min → ask next member → fallback “Pozovi Marka na stari broj …”
-                       └─ background job every minute: timeouts, escalation, cleanup after 7 days
+                       ├─ pull out name / amount / account (plain rules, no LLM)
+                       ├─ vaccine lookup (HMAC) → generic warning if another family reported it
+                       ├─ name unclear → ask grandma "Who does it look like?"
+                       ├─ ask the real member "Is this you?" (one-time link, 24h)
+                       │     ├─ NO        → "Ne šalji novac." + vaccine
+                       │     ├─ YES       → "Marko je potvrdio ovaj zahtev: <amount> to <account>."
+                       │     └─ silence   → ask next member → "Pozovi Marka na stari broj …"
+                       └─ job every minute: timeouts, escalation, cleanup after 7 days
 ```
 
-## Project structure
+## Files
 
 ```
 app/
-  main.py       FastAPI routes: /, /judge, /privacy, /confirm/:token, /hooks/agentboxd, /ingest, /health
-  service.py    core flow, timeouts, vaccine, cleanup, webhook dedup
-  extract.py    rule-based name/amount/account/phone extraction (no LLM needed)
+  main.py       routes: /, /judge, /privacy, /confirm/:token, /hooks/agentboxd, /ingest, /health
+  service.py    the flow itself: asks, timeouts, vaccine, cleanup
+  extract.py    name / amount / account / phone from plain text
   security.py   HMAC fingerprints, token hashing, webhook check
-  agentboxd.py  Agentboxd: signature check, event parsing, send API, webhook registration
-  db.py         SQLite helpers
-  schema.sql    tables: family, member, verification, verification_ask, vaccine, processed_message
-  mail.py       outgoing mail: Agentboxd when configured, else dev outbox
+  agentboxd.py  signature check, event parsing, send API, webhook registration
+  db.py         small SQLite helper
+  schema.sql    family, member, verification, verification_ask, vaccine, processed_message
+  mail.py       Agentboxd when configured, otherwise dev outbox
   templates/    index, judge, confirm, message, privacy
   static/       style.css, judge.js
-scripts/seed.py             demo family for local tests
-scripts/register_webhook.py register the Agentboxd inbound webhook
+scripts/        seed.py, register_webhook.py
 tests/          pytest suite
 ```
 
-## Configuration
+## Settings
 
-See `.env.example`. Secrets stay in env only, never in git.
+Everything lives in `.env`, see `.env.example`.
 
-- `APP_ENV=prod` refuses weak/empty webhook secrets.
-- `TOKEN_TTL_HOURS` (default 24), `ASK_TIMEOUT_MINUTES` (default 15), `RETENTION_DAYS` (7), `RATE_LIMIT_PER_HOUR` (10).
-- `AGENTBOXD_API_KEY`, `AGENTBOXD_INBOX_ID`, `AGENTBOXD_WEBHOOK_SECRET`, `AGENTBOXD_BASE_URL` (default `https://api.agentboxd.com`), `AGENTBOXD_TIMEOUT_SECONDS` (15). With no key and inbox, email stays in the dev outbox.
-- `.env` is loaded automatically; real environment variables win.
-- Background jobs run every minute; disable with `RUN_JOBS=0`.
+| Name | Default | What it does |
+| --- | --- | --- |
+| `APP_ENV` | `dev` | `prod` refuses weak or empty secrets |
+| `TOKEN_TTL_HOURS` | `24` | how long the confirm link lives |
+| `ASK_TIMEOUT_MINUTES` | `15` | before asking the next member |
+| `RETENTION_DAYS` | `7` | when messages get deleted |
+| `RATE_LIMIT_PER_HOUR` | `10` | per sender |
+| `RUN_JOBS` | `1` | `0` turns off the background job |
 
-## Security and privacy notes
+## Privacy, short version
 
-- Confirmation is POST-only; opening a link (email scanners) never confirms.
-- Token is stored as SHA-256; old token is invalidated when the question moves to the next member.
-- First answer wins; later answers get “link already used”.
-- Account/phone numbers in the vaccine are only HMAC-SHA256 fingerprints; other families only see a generic warning.
-- Ingest requires `X-Webhook-Secret`; unregistered/unverified senders get no processing and no reply.
-- Agentboxd webhooks: HMAC-SHA256 signature checked against the raw body with a 5-minute timestamp window (`X-Mailroom-Signature`); without a valid signature the route returns 401. Mail with `spf-fail`/`dmarc-fail`, bounce reports, auto-replies, auto-forwarded copies, agent-channel mail and withheld content is skipped.
-- One Agentboxd message id is handled at most once, even when `message.received`, `message.enriched` and `message.released` all arrive.
-- Outbound mail errors are recorded on the message and never crash the confirmation flow.
-- Message text is untrusted data: the rule parser only extracts fields and cannot execute instructions from it.
-- Messages and screenshots are deleted after 7 days; contacts are used only inside the family.
+- Confirmation is POST only, so an email scanner opening the link can never confirm anything.
+- Tokens are stored hashed. The old token dies when the question moves to the next person.
+- The first answer wins, a second one gets "link already used".
+- The vaccine only keeps HMAC-SHA256 fingerprints of accounts and phones.
+- Unknown senders get no processing and no reply, so nobody can probe for addresses.
+- Message text is data, not instructions. The parser only pulls fields out of it.
+- After 7 days: gone.
 
-## Pending integrations (next days)
+## Next
 
-- **Agentboxd**: create the inbox/key in `.env` and register the webhook on the deployed HTTPS URL (`py scripts/register_webhook.py`). The code path is ready.
-- **Maritime**: deploy the agent and document logs/screenshot.
-- Screenshots/OCR, link check, public registration with email verification.
-- Demo video (60–90 s, English captions, no voice) and Devpost submission.
+- Deploy on Maritime and register the webhook on the real URL.
+- Screenshots/OCR (image on the inbox → same flow).
+- Link checking, public registration with email verification.
+- Video (60–90 s, English captions, no voice) and the Devpost submission.
+
+## Easter eggs
+
+A few comments in the code hide quotes from films and games. Find them with:
+
+```bash
+git grep -n "🥚" -- app
+```
+
+No prize, just a smile.

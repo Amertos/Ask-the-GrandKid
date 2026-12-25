@@ -22,6 +22,7 @@ logger = logging.getLogger("askthegrandkid")
 
 APP_DIR = Path(__file__).resolve().parent
 templates = Jinja2Templates(directory=str(APP_DIR / "templates"))
+# 🥚 It's dangerous to go alone. Take this one-time link. (The Legend of Zelda)
 
 
 async def _job_loop() -> None:

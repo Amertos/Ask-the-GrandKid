@@ -16,6 +16,7 @@ _DIACRITIC_MAP = str.maketrans({
     "ž": "z", "Ž": "Z",
 })
 
+# 🥚 Scam bingo. If a message hits a few of these, it is probably not really Marko.
 _MONEY_WORDS = re.compile(
     r"\b(novac|pare|para|uplati|uplata|uplatio|uplacim|posalji|posaljite|poslala|"
     r"hitno|pomoc|pomozi|pozajmi|pozajmica|kredit|racun|prebaci|treba mi)\b"

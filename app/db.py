@@ -8,6 +8,7 @@ from pathlib import Path
 from .config import settings
 
 SCHEMA_PATH = Path(__file__).resolve().parent / "schema.sql"
+# 🥚 One connection per request. Like one toothbrush per person.
 
 
 def _ensure_dir() -> None:
