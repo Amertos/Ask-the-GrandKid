@@ -43,3 +43,48 @@ py -m uvicorn app.main:app --reload
 Open:
 
 - http://localhost:8000/judge — judge mode (start here)
+- http://localhost:8000/ — landing page
+- http://localhost:8000/privacy — what is stored
+
+### Try the core flow locally
+
+With the seeded demo family (emails are verified only for local dev):
+
+```bash
+curl -X POST http://localhost:8000/ingest \
+  -H "Content-Type: application/json" \
+  -H "X-Webhook-Secret: <WEBHOOK_SECRET from .env>" \
+  -d '{"from_email":"baka@example.com","text":"Bako, ja sam Marko, hitno mi treba 300€ na račun 160-1234567890123-12."}'
+```
+
+The outbound email (with the one-time confirm link) is logged and kept in memory by the dev mailer. Open the link, press **No** → grandma's “Ne šalji novac.” email is logged.
+
+## Real email (Agentboxd)
+
+`app/agentboxd.py` connects the app to [Agentboxd](https://agentboxd.com) (an email inbox and API for agents).
+
+1. Create an Agentboxd account (all team members must be 16+) and an inbox. Create an API key with the **Send & read** preset (`messages:send`, `messages:read`).
+2. Put these values in `.env` (never in git):
+
+   ```ini
+   AGENTBOXD_API_KEY=mr_...
+   AGENTBOXD_INBOX_ID=<inbox id>
+   AGENTBOXD_WEBHOOK_SECRET=<random value, at least 16 characters>
+   AGENTBOXD_BASE_URL=https://api.agentboxd.com
+   APP_BASE_URL=https://<your-public-domain>
+   ```
+
+3. Deploy so the app has a public HTTPS URL, then register the inbound webhook:
+
+   ```bash
+   py scripts/register_webhook.py
+   ```
+
+   This creates `https://<APP_BASE_URL>/hooks/agentboxd` for events `message.received`, `message.enriched` and `message.released`, limited to your inbox, signed with `AGENTBOXD_WEBHOOK_SECRET`. You can also add it in the Agentboxd dashboard with the same URL and secret.
+4. Send a test email from the grandma address to the agent inbox. The agent checks `X-Mailroom-Signature` against the raw body, handles each message id once, ignores withheld content until it is released, skips auto-replies, bounces and SPF/DMARC failures, and runs the same flow. `/ingest` is not needed for this path.
+5. Replies and the “Is this you?” email go through `POST /v1/inboxes/{AGENTBOXD_INBOX_ID}/messages/send`. If a send fails, the error is logged and recorded on the message in `OUTBOX`; the flow does not crash.
+
+Without `AGENTBOXD_API_KEY` and `AGENTBOXD_INBOX_ID`, `app/mail.py` keeps using the local dev outbox. `/hooks/agentboxd` answers 503 until `AGENTBOXD_WEBHOOK_SECRET` is set.
+
+Note: mail sent from another Agentboxd inbox arrives with `channel: "agent"` and is skipped on purpose; a real test must come from a normal mailbox (for example Gmail). Also, new Agentboxd workspaces screen agent mail: suspicious mail is held (`message.withheld`) and only a person releasing it in the dashboard (or a key with `messages:release`) delivers `message.released` with the content. Turn off **Agents get only screened mail** in Agentboxd Settings if every forwarded message should reach the agent right away.
+
