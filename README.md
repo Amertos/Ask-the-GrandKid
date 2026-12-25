@@ -88,3 +88,43 @@ Without `AGENTBOXD_API_KEY` and `AGENTBOXD_INBOX_ID`, `app/mail.py` keeps using 
 
 Note: mail sent from another Agentboxd inbox arrives with `channel: "agent"` and is skipped on purpose; a real test must come from a normal mailbox (for example Gmail). Also, new Agentboxd workspaces screen agent mail: suspicious mail is held (`message.withheld`) and only a person releasing it in the dashboard (or a key with `messages:release`) delivers `message.released` with the content. Turn off **Agents get only screened mail** in Agentboxd Settings if every forwarded message should reach the agent right away.
 
+## Test
+
+```bash
+py -m pytest -q
+```
+
+Covers: webhook secret, silent ignore of unknown senders, single-use POST confirm, precise DA rule, timeout escalation and fallback, unclear name question, vaccine without leaking family data, prompt injection, HMAC determinism, 7-day cleanup, rate limit, rule extraction, Agentboxd signature/timestamp checks, event dedup, withheld/auto-reply/spoof skipping, HTML fallback, outbound Agentboxd request and error handling, webhook registration payload (37 tests).
+
+## How it works
+
+```
+Grandma's email ──▶ Agentboxd ──▶ POST /hooks/agentboxd (signed) or POST /ingest (webhook secret)
+                       │
+                       ├─ sender must be a registered, verified family member
+                       ├─ extract claimed name / amount / account (rule parser, untrusted input)
+                       ├─ vaccine fingerprint lookup (HMAC); generic warning if another family reported it
+                       ├─ identity unclear → ask grandma “Who does it look like?”
+                       ├─ ask the real member: “Is this you?” (one-time link, 24h)
+                       │     ├─ NE → “Ne šalji novac.” + vaccine
+                       │     ├─ DA → “Marko je potvrdio ovaj zahtev: <amount> to <account>.”
+                       │     └─ no answer 15 min → ask next member → fallback “Pozovi Marka na stari broj …”
+                       └─ background job every minute: timeouts, escalation, cleanup after 7 days
+```
+
+## Project structure
+
+```
+app/
+  main.py       FastAPI routes: /, /judge, /privacy, /confirm/:token, /hooks/agentboxd, /ingest, /health
+  service.py    core flow, timeouts, vaccine, cleanup, webhook dedup
+  extract.py    rule-based name/amount/account/phone extraction (no LLM needed)
+  security.py   HMAC fingerprints, token hashing, webhook check
+  agentboxd.py  Agentboxd: signature check, event parsing, send API, webhook registration
+  db.py         SQLite helpers
+  schema.sql    tables: family, member, verification, verification_ask, vaccine, processed_message
+  mail.py       outgoing mail: Agentboxd when configured, else dev outbox
+  templates/    index, judge, confirm, message, privacy
+  static/       style.css, judge.js
+scripts/seed.py             demo family for local tests
+scripts/register_webhook.py register the Agentboxd inbound webhook
