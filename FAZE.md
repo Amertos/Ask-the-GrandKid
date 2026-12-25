@@ -68,3 +68,63 @@ Važno: Agentboxd po defaultu uključuje screening („Agents get only screened 
 **Gotovo kada:** link radi sa telefona, `/judge` prolazi, pravi mejl radi na live adresi.
 
 ---
+
+## Faza 3 — Screenshotovi — 31.12–2.1
+
+- [ ] U dolaznom mejlu prepoznaj sliku u prilogu i sačuvaj je.
+- [ ] Izvuci tekst sa slike (OCR ili vizuelni model).
+- [ ] Ako se tekst ne pročita: baki ide „Pošalji tekst poruke.“
+- [ ] OCR tekst ide u isti tok (`extract.py` → `handle_inbound`).
+- [ ] Slika se briše zajedno sa porukom posle 7 dana (dodaj brisanje fajla u `cleanup`).
+- [ ] Testovi: OCR tekst daje isti NE/DA tok; nečitljiva slika traži tekst; cleanup briše fajl.
+- [ ] Opciono: scenario sa slikom u `/judge`.
+
+**Gotovo kada:** prosleđen screenshot lažne poruke daje isti odgovor kao tekst.
+**Ako ne stigne do 2.1:** preskoči, prvo završi Fazu 2 i Fazu 7.
+
+---
+
+## Faza 4 — Registracija porodice i potvrda člana — 3–5.1
+
+- [ ] Stranica `/families`: ime porodice, pristanak (obavezno), bakin mejl, članovi (ime, mejl, rod za glagol, redosled).
+- [ ] Upis u `family` i `member`, uz vreme pristanka.
+- [ ] Verifikacioni mejl svakom članu. `/verify-member/{token}` potvrđuje adresu; token ističe.
+- [ ] Nepotvrđen član se nikad ne pita.
+- [ ] Testovi: registracija, verifikacija, nepotvrđen se preskače.
+- [ ] Ako ostane vremena: stranica gde baka vidi koji su članovi potvrđeni.
+
+**Gotovo kada:** nova porodica može sama da se prijavi i samo potvrđeni članovi dobijaju pitanja.
+**Ako ne stigne do 5.1:** preskoči. Demo porodica iz seed-a je dovoljna za sudije.
+
+---
+
+## Faza 5 — Provera linkova — 6–7.1
+
+- [ ] `extract.py`: izvuci linkove iz poruke.
+- [ ] Provera bez otvaranja linka iz našeg pregledača: domen, skraćeni link, crna lista. Ne prati redirekciju na internu adresu.
+- [ ] Rezultat kao dodatni signal u odgovoru baki (npr. „Poruka sadrži link na sumnjiv domen.“). Ne zamenjuje pitanje unuka.
+- [ ] Testovi: običan link, skraćeni link, internu adresu ne otvarati.
+
+**Gotovo kada:** link u poruci se vidi u odgovoru i ne menja osnovni tok.
+
+---
+
+## Faza 6 — AI model (opciono) — 8–9.1
+
+- [ ] Isprobaj model na 10–15 primera iz života: ime, iznos, račun.
+- [ ] Ako izvlači bolje od pravila: uključi ga kao prvi korak. Pravila ostaju rezerva kad model padne.
+- [ ] Poruka je nepouzdan podatak: model vraća samo polja i ne izvršava naredbe iz poruke. Test za prompt injection i dalje prolazi.
+- [ ] Adaption i ID modela samo ako je razlika merljiva. Inače preskoči.
+
+**Gotovo kada:** model je merljivo bolji na tvojim primerima. Ako nije, ne dodaješ ga.
+
+---
+
+## Faza 7 — Pristupačnost, testovi i README — 10–11.1
+
+- [ ] Prođi `/judge` u pregledaču (Edge/Chrome): sva četiri scenarija, na telefonu i na računaru.
+- [ ] Tastatura: Tab/Enter kroz `/judge` i `/confirm`, fokus se jasno vidi.
+- [ ] NVDA (Windows) čita dugmad i poruke.
+- [ ] Zoom 200% i širina 320px: ništa važno ne izlazi sa ekrana. Kontrast je dobar.
+- [ ] Favicon i OG slika za pregled linka na mrežama.
+- [ ] README: „Try in 30 seconds“ na prvom mestu, tabela pravilo → kod → test, screenshotovi, Agentboxd i Maritime.
