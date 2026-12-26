@@ -61,8 +61,8 @@ Važno: Agentboxd po defaultu uključuje screening („Agents get only screened 
 - [ ] Tajne samo u podešavanjima hosta: `APP_ENV=prod`, jake `APP_SECRET_KEY` i `WEBHOOK_SECRET`, `APP_BASE_URL=https://…`.
 - [ ] Baza: SQLite na trajnom disku (volume) ako host dozvoljava. Bez toga se podaci brišu pri restartu.
 - [ ] Ako treba za pravi mejl demo: pokreni `scripts/seed.py` na hostu.
-- [ ] Ping `/health` svakih 5 min (besplatan servis za nadzor) da mašina ne spava.
-- [ ] Provera uživo: `/judge` sa telefona, `/privacy`, `/confirm/bad` → 410, `/ingest` bez tajne → 401.
+- [x] Privremeni live link preko `cloudflared` tunela (`https://presents-yale-omaha-thesis.trycloudflare.com`, traje dok proces radi). Provereno spolja: `/health`, `/judge`, `/privacy` → 200; `/confirm/nope` → 410; `/ingest` bez tajne → 401; `/hooks/agentboxd` bez potpisa → 401. Potpisan testni webhook (nepoznat pošiljalac) → 200 `ignored_unknown_sender`. Webhook u Agentboxdu preusmeren na tunel, nova tajna upisana u `.env`.
+- [ ] Ping `/health` svakih 5 min (besplatan servis za nadzor) da mašina ne spava (treba tek kad Maritime deploy prođe).
 - [ ] Screenshot Maritime dashboarda i logova (bez tajni) za README.
 - [ ] Ako live i pravi mejl rade: pošalji prvu kratku Devpost prijavu (live link, repo, opis) da uzmeš rani .xyz domen. Posle samo dopunjuj.
 
