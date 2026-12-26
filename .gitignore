@@ -10,3 +10,4 @@ data/
 *.log
 .freebuff/
 tests/.court/
+advent-day10/
