@@ -45,6 +45,16 @@ It uses Agentboxd. Put the keys in `.env`, deploy somewhere with https, then `py
 
 Two things that ate my evening: mail from another Agentboxd inbox gets skipped on purpose, and new workspaces hold suspicious mail until a human releases it.
 
+## Deploy
+
+There is a `Dockerfile` at the root. It listens on `$PORT` and keeps the database in `/data`. On Maritime:
+
+```bash
+maritime create grandkid --repo https://github.com/Amertos/Ask-the-GrandKid --public
+```
+
+Then set the env values from `.env.example` in the dashboard, with `APP_ENV=prod`, strong secrets, `APP_DB_PATH=/data/app.db`, `APP_BASE_URL` set to the public URL and `SEED_DEMO=1` if you want the demo family. Any other host that runs a Dockerfile works the same way.
+
 ## Stuff worth knowing
 
 - Confirm link is POST only and single use, so scanners can't confirm anything.

@@ -56,6 +56,7 @@ Važno: Agentboxd po defaultu uključuje screening („Agents get only screened 
 ## Faza 2 — Live na Maritime i rana predaja — 28–30.12
 
 - [ ] Maritime nalog i novi projekat (prvi mesec traži karticu; otkaži pre naplate ako treba).
+- [x] Priprema za deploy: `Dockerfile`, `.dockerignore`, `scripts/start.sh` (sluša `$PORT`, baza u `/data`, `SEED_DEMO=1` popuni demo porodicu). Provereno lokalno: `/health`, `/judge`, `/privacy`, `/` → 200; `/confirm/nope` → 410; `/ingest` bez tajne → 401.
 - [ ] Deploy iz Git repoa.
 - [ ] Tajne samo u podešavanjima hosta: `APP_ENV=prod`, jake `APP_SECRET_KEY` i `WEBHOOK_SECRET`, `APP_BASE_URL=https://…`.
 - [ ] Baza: SQLite na trajnom disku (volume) ako host dozvoljava. Bez toga se podaci brišu pri restartu.

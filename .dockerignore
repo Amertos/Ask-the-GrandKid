@@ -1,0 +1,10 @@
+.git
+.gitignore
+.venv
+.env
+data
+.tmp
+tests
+advent-day10
+__pycache__
+*.pyc
