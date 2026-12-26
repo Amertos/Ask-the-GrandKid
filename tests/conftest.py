@@ -22,7 +22,7 @@ os.environ["AGENTBOXD_WEBHOOK_SECRET"] = ""
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
-from app import db, mail  # noqa: E402
+from app import db, families, mail  # noqa: E402
 from app.main import app  # noqa: E402
 from app.service import iso, utcnow  # noqa: E402
 
@@ -39,6 +39,7 @@ def clean_db():
         conn.execute("DELETE FROM sqlite_sequence")
         conn.commit()
     mail.OUTBOX.clear()
+    families._ATTEMPTS.clear()
     yield
 
 

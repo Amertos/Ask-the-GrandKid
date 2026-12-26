@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Confirm your address — Ask the Grandkid{% endblock %}
+{% block content %}
+<section class="confirm-card">
+  <header class="confirm-head">
+    <p class="eyebrow">One click</p>
+    <h1>Is this you, {{ member.name }}?</h1>
+    <p class="lede">{{ family.name }} added this address for Ask the Grandkid.
+      Opening the link alone does nothing. Press the button to confirm it.</p>
+  </header>
+
+  <form method="post" action="/verify-member/{{ token }}" class="confirm-form">
+    <button class="btn yes btn-wide" type="submit">Yes, this is my address</button>
+  </form>
+
+  <p class="small">If this was not you, close this page and ignore the email. The address stays
+    unconfirmed and nobody will ask you about any message.</p>
+</section>
+{% endblock %}

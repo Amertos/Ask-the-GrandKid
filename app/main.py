@@ -14,7 +14,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from . import agentboxd, db, service
+from . import agentboxd, db, families, service
 from .config import BASE_DIR, settings
 from .security import webhook_secret_ok
 
@@ -79,6 +79,77 @@ def judge(request: Request):
 @app.get("/privacy")
 def privacy(request: Request):
     return _page(request, "privacy.html")
+
+
+# ------------------------------------------------------------------ families
+
+@app.get("/families")
+def families_page(request: Request):
+    return _page(request, "families.html", {
+        "form": {},
+        "error": None,
+        "max_members": families.MAX_MEMBERS,
+    })
+
+
+@app.post("/families")
+async def families_submit(request: Request):
+    raw = (await request.body()).decode("utf-8", errors="replace")
+    form = {k: v[0] for k, v in parse_qs(raw, keep_blank_values=True).items()}
+    ip = request.client.host if request.client else "unknown"
+    if not families.rate_ok(ip):
+        return _page(request, "families.html", {
+            "form": form,
+            "error": "Too many sign-ups from here. Try again in an hour.",
+            "max_members": families.MAX_MEMBERS,
+        }, status_code=429)
+    try:
+        data = families.parse_form(form)
+    except families.FormError as exc:
+        return _page(request, "families.html", {
+            "form": form,
+            "error": exc.message,
+            "max_members": families.MAX_MEMBERS,
+        }, status_code=400)
+
+    with db.connect() as conn:
+        families.create_family(conn, data)
+    families.note_attempt(ip)
+    return _page(request, "message.html", {
+        "title": "Check your email",
+        "message": "We sent one email to every address you gave. Open the link in each one. "
+                   "Until an address is confirmed, that person is never asked about a message.",
+    })
+
+
+@app.get("/verify-member/{token}")
+def verify_member_page(request: Request, token: str):
+    with db.connect() as conn:
+        info = families.preview_member(conn, token)
+    if not info["ok"]:
+        return _page(request, "message.html",
+                     {"title": "Link is not valid", "message": info["message"]},
+                     status_code=info["status_code"])
+    return _page(request, "verify_member.html", {
+        "token": token,
+        "member": info["member"],
+        "family": info["family"],
+    })
+
+
+@app.post("/verify-member/{token}")
+def verify_member_submit(request: Request, token: str):
+    with db.connect() as conn:
+        result = families.verify_member(conn, token)
+    if not result["ok"]:
+        return _page(request, "message.html",
+                     {"title": "Link is not valid", "message": result["message"]},
+                     status_code=result["status_code"])
+    return _page(request, "message.html", {
+        "title": "Address confirmed",
+        "message": f"Thanks, {result['member']['name']}. You will get a question only when "
+                   f"someone in {result['family']['name']} forwards a suspicious message.",
+    })
 
 
 # ------------------------------------------------------------------ confirm

@@ -12,6 +12,9 @@ The agent finds the real Marko and asks him one question: **is this you?**
 
 One forward, one question, one clear answer. No app, no link for grandma to click.
 
+Why would she forward a strange message at all? Because her family asked her to. That is the
+whole onboarding: save one address, and use it when a message feels off.
+
 ![Judge mode](docs/judge.png)
 
 ## Try it
@@ -19,6 +22,15 @@ One forward, one question, one clear answer. No app, no link for grandma to clic
 Run it, open `/judge`, press **"No, it wasn't me"** on Marko's phone. It all happens in the browser, no login and no real mails. Page is in English for judges, real mails go out in Serbian so grandma can read them.
 
 <img src="docs/judge-phone.png" alt="Judge mode on a phone" width="320">
+
+## For families
+
+Open `/families` to add a family: grandma's address, then one row per person who can be asked.
+Every address gets an email with a link, and nobody is asked anything before they confirm it.
+Opening the link only shows a page. The button confirms it, so a mail scanner cannot.
+
+<img src="docs/families.png" alt="Family sign-up form" width="430">
+<img src="docs/verify.png" alt="Confirm your address" width="250">
 
 ## How it works
 
@@ -52,7 +64,7 @@ Then `/judge`, `/` and `/privacy` on `localhost:8000`.
 py -m pytest -q
 ```
 
-37 of them. They use a temp database and empty mail keys, so a test run can't send real mail. I found that out the hard way.
+44 of them. They use a temp database and empty mail keys, so a test run can't send real mail. I found that out the hard way.
 
 ## Real mail
 
