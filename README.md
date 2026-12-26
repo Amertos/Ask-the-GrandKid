@@ -75,7 +75,7 @@ Then set the env values from `.env.example` in the dashboard, with `APP_ENV=prod
 - Confirm link is POST only and single use, so scanners can't confirm anything.
 - The vaccine keeps HMAC fingerprints, not account numbers.
 - Messages are deleted after 7 days.
-- Phases and deadlines are in [FAZE.md](FAZE.md).
+- Nothing to install for grandma. One mail address, that's it.
 
 ## Eggs
 
