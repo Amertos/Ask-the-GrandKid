@@ -12,9 +12,13 @@ The agent finds the real Marko and asks him one question: **is this you?**
 
 One forward, one question, one clear answer. No app, no link for grandma to click.
 
+![Judge mode](docs/judge.png)
+
 ## Try it
 
 Run it, open `/judge`, press **"No, it wasn't me"** on Marko's phone. It all happens in the browser, no login and no real mails. Page is in English for judges, real mails go out in Serbian so grandma can read them.
+
+<img src="docs/judge-phone.png" alt="Judge mode on a phone" width="320">
 
 ## Run it
 
