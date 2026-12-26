@@ -20,6 +20,17 @@ Run it, open `/judge`, press **"No, it wasn't me"** on Marko's phone. It all hap
 
 <img src="docs/judge-phone.png" alt="Judge mode on a phone" width="320">
 
+## How it works
+
+![System design](docs/design.svg)
+
+Grandma forwards one mail. Agentboxd turns it into a signed webhook. The agent reads who it claims to be,
+checks the vaccine, and asks that real person through a one-time link. Their answer goes back to grandma.
+
+What Marko sees when the agent asks him:
+
+<img src="docs/confirm.png" alt="Confirm page" width="340">
+
 ## Run it
 
 Python 3.11+ (I use 3.13).
