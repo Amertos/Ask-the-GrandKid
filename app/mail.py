@@ -12,7 +12,7 @@ import logging
 from . import agentboxd
 from .config import settings
 
-logger = logging.getLogger("askthegrandkid.mail")
+logger = logging.getLogger("kincheck.mail")
 
 OUTBOX: list[dict] = []
 

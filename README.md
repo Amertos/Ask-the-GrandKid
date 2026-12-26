@@ -1,6 +1,8 @@
-# Ask the Grandkid
+# Kincheck
 
 **AI can guess. Your family knows.**
+
+*Kin* is family. *Check* is the one question we ask them. That is the whole product.
 
 Grandma gets a mail: *"Grandma, it's Marko, I need €300 fast, don't tell mom."* She doesn't click anything. She just forwards it to the agent.
 
@@ -77,7 +79,7 @@ Two things that ate my evening: mail from another Agentboxd inbox gets skipped o
 There is a `Dockerfile` at the root. It listens on `$PORT` and keeps the database in `/data`. On Maritime:
 
 ```bash
-maritime create grandkid --repo https://github.com/Amertos/Ask-the-GrandKid --public
+maritime create kincheck --repo https://github.com/Amertos/Ask-the-GrandKid --public
 ```
 
 Then set the env values from `.env.example` in the dashboard, with `APP_ENV=prod`, strong secrets, `APP_DB_PATH=/data/app.db`, `APP_BASE_URL` set to the public URL and `SEED_DEMO=1` if you want the demo family. Any other host that runs a Dockerfile works the same way.

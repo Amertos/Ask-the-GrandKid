@@ -101,13 +101,13 @@
 
     if (current === "marko") {
       addGrandma("incoming", "Suspicious message on Grandma's phone", d.scam);
-      addGrandma("agent", "Ask the Grandkid", "Grandma forwards it to the agent. No app needed.");
+      addGrandma("agent", "Kincheck", "Grandma forwards it to the agent. No app needed.");
       setHint("Try it: on Marko's phone, press “No, it wasn't me”.");
       showKidCard(d, false);
     } else {
       addGrandma("incoming", "Suspicious message on Grandma's phone", d.scam);
-      addGrandma("agent", "Ask the Grandkid", "No name in the message. The agent does not guess.");
-      addGrandma("agent", "Ask the Grandkid", "Who do you think this looks like?");
+      addGrandma("agent", "Kincheck", "No name in the message. The agent does not guess.");
+      addGrandma("agent", "Kincheck", "Who do you think this looks like?");
       var replyBtn = el("button", "btn secondary", "Grandma replies: “Marko”");
       replyBtn.type = "button";
       replyBtn.addEventListener("click", function () {
@@ -126,9 +126,9 @@
     kidEl.textContent = "";
 
     kidEl.appendChild(el("h3", null, "We ask the real grandkid"));
-    kidEl.appendChild(el("p", "phone-meta", "From: Ask the Grandkid"));
+    kidEl.appendChild(el("p", "phone-meta", "From: Kincheck"));
     var q = el("div", "bubble agent");
-    q.appendChild(el("span", "who", "Ask the Grandkid"));
+    q.appendChild(el("span", "who", "Kincheck"));
     q.appendChild(document.createTextNode("Grandma got a message that claims to be from you. " + d.question));
     kidEl.appendChild(q);
 
@@ -189,7 +189,7 @@
   function kidAnswer(text) {
     kidEl.textContent = "";
     var b = el("div", "bubble agent");
-    b.appendChild(el("span", "who", "Ask the Grandkid"));
+    b.appendChild(el("span", "who", "Kincheck"));
     b.appendChild(document.createTextNode(text));
     kidEl.appendChild(b);
     scrollBottom(kidScreen);
@@ -203,7 +203,7 @@
     check.disabled = yesBtn.disabled = true;
     noBtn.disabled = silence.disabled = true;
     kidAnswer("Answer sent: No, it wasn't me.");
-    addGrandma("answer-bad", "Ask the Grandkid → Grandma", "Don't send money. " + d.name + " says it wasn't him.");
+    addGrandma("answer-bad", "Kincheck → Grandma", "Don't send money. " + d.name + " says it wasn't him.");
     vaccineEl.hidden = false;
     vaccineEl.textContent = "Added to the family vaccine as a fingerprint (not the raw account). Another family that sees the same account gets: “This account was reported as a scam.” No family data is shared.";
     setHint("Done. Press Restart, or switch the scenario above to try another answer.");
@@ -215,7 +215,7 @@
     check.disabled = yesBtn.disabled = true;
     noBtn.disabled = silence.disabled = true;
     kidAnswer("Answer sent: Yes — I confirm " + d.amount + " to " + d.account + ".");
-    addGrandma("answer-good", "Ask the Grandkid → Grandma", d.name + " confirmed this request: " + d.amount + " to account " + d.account + ".");
+    addGrandma("answer-good", "Kincheck → Grandma", d.name + " confirmed this request: " + d.amount + " to account " + d.account + ".");
     setHint("Done. Notice it says exactly what was confirmed, not “It's safe”.");
   }
 
@@ -226,7 +226,7 @@
     noBtn.disabled = silence.disabled = true;
     kidEl.textContent = "";
     var b1 = el("div", "bubble agent");
-    b1.appendChild(el("span", "who", "Ask the Grandkid"));
+    b1.appendChild(el("span", "who", "Kincheck"));
     b1.appendChild(document.createTextNode("Waiting for " + d.name + "…"));
     kidEl.appendChild(b1);
     scrollBottom(kidScreen);
@@ -235,17 +235,17 @@
 
     later(function () {
       var b2 = el("div", "bubble agent");
-      b2.appendChild(el("span", "who", "Ask the Grandkid"));
+      b2.appendChild(el("span", "who", "Kincheck"));
       b2.appendChild(document.createTextNode("No answer from " + d.name + ". Asking the next family member: Ana…"));
       kidEl.appendChild(b2);
       scrollBottom(kidScreen);
       later(function () {
         var b3 = el("div", "bubble agent");
-        b3.appendChild(el("span", "who", "Ask the Grandkid"));
+        b3.appendChild(el("span", "who", "Kincheck"));
         b3.appendChild(document.createTextNode("Ana didn't answer either."));
         kidEl.appendChild(b3);
         scrollBottom(kidScreen);
-        var answer = addGrandma("answer-warn", "Ask the Grandkid → Grandma", d.noAnswer);
+        var answer = addGrandma("answer-warn", "Kincheck → Grandma", d.noAnswer);
         focusQuietly(answer);
         setHint("Done. No answer means: not confirmed, no money.");
       }, 900);

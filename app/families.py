@@ -101,7 +101,7 @@ def _send_verify_email(family_name: str, member, token: str) -> None:
     lines = [
         f"Zdravo {member['name']},",
         "",
-        f"Porodica {family_name} te je dodala u Ask the Grandkid.",
+        f"Porodica {family_name} te je dodala u Kincheck.",
         "Provera radi ovako: baka prosledi sumnjivu poruku, a agent pita pravog člana porodice.",
         "",
         "Potvrdi svoju adresu ovde:",
@@ -110,7 +110,7 @@ def _send_verify_email(family_name: str, member, token: str) -> None:
         f"Link važi {VERIFY_TTL_HOURS} sata. Ako te niko nije dodao, ignoriši ovaj mejl.",
         "Bez potvrde te niko neće pitati.",
     ]
-    mail.send_email(member["email"], "Potvrdi svoju adresu — Ask the Grandkid", "\n".join(lines))
+    mail.send_email(member["email"], "Potvrdi svoju adresu — Kincheck", "\n".join(lines))
 
 
 def create_family(conn, data: dict) -> dict:

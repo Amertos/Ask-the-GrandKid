@@ -18,7 +18,7 @@ from . import agentboxd, db, families, service
 from .config import BASE_DIR, settings
 from .security import webhook_secret_ok
 
-logger = logging.getLogger("askthegrandkid")
+logger = logging.getLogger("kincheck")
 
 APP_DIR = Path(__file__).resolve().parent
 templates = Jinja2Templates(directory=str(APP_DIR / "templates"))
@@ -49,7 +49,7 @@ async def lifespan(_app: FastAPI):
                 await task
 
 
-app = FastAPI(title="Ask the Grandkid", lifespan=lifespan)
+app = FastAPI(title="Kincheck", lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=str(APP_DIR / "static")), name="static")
 
 
