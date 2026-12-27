@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="Kincheck. AI can guess. Your family knows.">
+  <defs>
+    <style>
+      .paper { fill: #f5f0e6; }
+      .ink { fill: #1f1b16; }
+      .soft { fill: #3c362e; }
+      .accent { fill: #1f4d6b; }
+      .mark { fill: #c9862f; }
+      .eyebrow { font: 600 20px "Segoe UI", system-ui, sans-serif; letter-spacing: 3px; }
+      .brand { font: 700 96px "Palatino Linotype", "Book Antiqua", Georgia, serif; }
+      .tagline { font: 600 44px "Palatino Linotype", "Book Antiqua", Georgia, serif; }
+      .small { font: 24px "Segoe UI", system-ui, sans-serif; }
+      .mono { font: 22px ui-monospace, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <rect class="paper" width="1200" height="630"/>
+  <rect x="0" y="0" width="1200" height="10" class="accent"/>
+
+  <!-- bubble mark -->
+  <g transform="translate(80, 78)">
+    <rect width="76" height="76" rx="18" class="ink"/>
+    <path d="M20 22h36v22H34l-11 9v-9h-3z" fill="none" stroke="#f5f0e6" stroke-width="4"
+          stroke-linejoin="round"/>
+  </g>
+
+  <text class="eyebrow accent" x="180" y="118">SCAM CHECK FOR FAMILIES</text>
+  <text class="brand ink" x="76" y="268">Kincheck</text>
+  <text class="tagline soft" x="80" y="336">AI can guess. Your family knows.</text>
+
+  <rect x="80" y="392" width="1040" height="2" fill="#dcd3c3"/>
+
+  <text class="small soft" x="80" y="448">Grandma forwards one message. We ask the real person,</text>
+  <text class="small soft" x="80" y="484">and she gets a clear answer: it's him, or do not send money.</text>
+
+  <g transform="translate(80, 534)">
+    <rect x="0" y="0" width="6" height="28" class="mark"/>
+    <text class="mono soft" x="20" y="22">Two phones. Thirty seconds. No login.</text>
+  </g>
+</svg>

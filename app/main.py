@@ -22,6 +22,7 @@ logger = logging.getLogger("kincheck")
 
 APP_DIR = Path(__file__).resolve().parent
 templates = Jinja2Templates(directory=str(APP_DIR / "templates"))
+templates.env.globals["base_url"] = settings.base_url
 # 🥚 It's dangerous to go alone. Take this one-time link. (The Legend of Zelda)
 
 
@@ -51,6 +52,15 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(title="Kincheck", lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=str(APP_DIR / "static")), name="static")
+
+
+@app.middleware("http")
+async def _security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+    return response
 
 
 def _page(request: Request, name: str, context: dict | None = None,
